@@ -3,13 +3,15 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArchitecturalFrame } from './components/ArchitecturalFrame'
+import { CustomCursor } from './components/CustomCursor'
 import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { PaperGrain } from './components/PaperGrain'
 import { Preloader } from './components/Preloader'
 import { routes } from './data/site'
 import { ExplorePage } from './pages/ExplorePage'
-import { GalleryPage } from './pages/GalleryPage'
+import { HousePage } from './pages/HousePage'
 import { HomePage } from './pages/HomePage'
 import { ReservePage } from './pages/ReservePage'
 import { SuitesPage } from './pages/SuitesPage'
@@ -90,13 +92,15 @@ function App() {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
+      <CustomCursor />
+      <ArchitecturalFrame />
       <Navbar />
       <main id="main-content" tabIndex={-1} className="scroll-mt-20">
         <Routes>
           <Route path={routes.home} element={<HomePage start={revealed} />} />
           <Route path={routes.suites} element={<SuitesPage />} />
           <Route path={routes.explore} element={<ExplorePage />} />
-          <Route path={routes.gallery} element={<GalleryPage />} />
+          <Route path={routes.house} element={<HousePage />} />
           <Route
             path={routes.reserve}
             element={<ReservePage key={location.search} />}

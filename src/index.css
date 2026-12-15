@@ -8,7 +8,7 @@
   --color-terracotta: #b56547;
   --color-terracotta-ink: #8f4a34;
   --color-brass: #9e7b4f;
-  --color-hairline: rgba(27, 36, 30, 0.12);
+  --color-hairline: rgba(27, 36, 30, 0.14);
 
   --font-display: "Instrument Serif", "Times New Roman", serif;
   --font-body: "Lora", Georgia, "Times New Roman", serif;
@@ -24,7 +24,7 @@
 
   --leading-relaxed: 1.75;
 
-  --tracking-display: -0.02em;
+  --tracking-display: -0.025em;
   --tracking-label: 0.16em;
 
   --spacing-section: clamp(7rem, 5rem + 8vw, 10rem);
@@ -48,7 +48,7 @@
   --hairline-color: var(--color-hairline);
   --hairline-width: 1px;
 
-  --tracking-tight-display: -0.02em;
+  --tracking-tight-display: -0.025em;
   --tracking-micro-label: 0.16em;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);

@@ -4,18 +4,20 @@ import type { PageTransitionOptions } from './page-transition-context'
 
 type TransitionLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & {
   to: string
+  label?: string
   transitionOptions?: PageTransitionOptions
 }
 
 export function TransitionLink({
   to,
+  label,
   transitionOptions,
   onClick,
   target,
   download,
   ...props
 }: TransitionLinkProps) {
-  const { transitionTo } = usePageTransition()
+  const { transitionTo, startTransition } = usePageTransition()
 
   const handleClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
@@ -34,16 +36,9 @@ export function TransitionLink({
     }
 
     event.preventDefault()
-    transitionTo(to, transitionOptions)
+    if (label) startTransition(to, label)
+    else transitionTo(to, transitionOptions)
   }
 
-  return (
-    <a
-      {...props}
-      href={to}
-      target={target}
-      download={download}
-      onClick={handleClick}
-    />
-  )
+  return <a {...props} href={to} target={target} download={download} onClick={handleClick} />
 }

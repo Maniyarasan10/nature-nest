@@ -1,791 +1,405 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  X,
-} from 'lucide-react'
-import { gardenAndAmenities, roomImages } from '../data/propertyImages'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Flip } from 'gsap/Flip'
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { balconyImages, doubleRoomImages, familySuiteImages, kingRoomImages } from '../data/propertyImages'
 import type { PropertyImage } from '../data/propertyImages'
 import { rooms } from '../data/propertyData'
 import type { RoomSpec } from '../data/propertyData'
-import { morphImage } from '../lib/imageMorph'
-import type { ImageMorph } from '../lib/imageMorph'
 import { useBooking } from './booking-context'
 import { useSmoothScroll } from './smooth-scroll-context'
 
-type SuitePanel = {
-  kind: 'suite'
-  id: string
-  name: string
-  kicker: string
-  view: string
-  size: string
-  guests: string
-  image: PropertyImage
-  cursorLabel: string
+gsap.registerPlugin(ScrollTrigger, Flip)
+
+type Suite = {
+  index: string
   room: RoomSpec
-}
-
-type GardenPanel = {
-  kind: 'garden'
-  id: string
-  name: string
-  kicker: string
-  view: string
-  size: string
-  guests: string
-  image: PropertyImage
-  cursorLabel: string
-}
-
-type Panel = SuitePanel | GardenPanel
-
-type SuiteDetail = {
-  intro: string
-  note: string
+  label: string
   images: PropertyImage[]
 }
 
-const suiteDetails: Record<string, SuiteDetail> = {
-  'double-room': {
-    intro:
-      'A generous 646 sq. ft. room facing the garden, with a private balcony and a dining nook for slow breakfasts.',
-    note: 'Balcony dining, garden access, and the artisanal coffee house are part of the everyday.',
-    images: [roomImages[0], roomImages[2], roomImages[6], roomImages[10], roomImages[14]],
+const pick = (arr: PropertyImage[]) => (arr.length ? arr : doubleRoomImages)
+
+const suites: Suite[] = [
+  {
+    index: '01 / 03',
+    room: rooms.find((r) => r.id === 'double-room') ?? rooms[0],
+    label: '2 Guests',
+    images: pick(doubleRoomImages),
   },
-  'king-room-with-balcony': {
-    intro:
-      'A 646 sq. ft. garden-facing room with a private balcony or terrace, a kitchenette, and a dining table for two.',
-    note: 'The balcony is yours at first light; the kitchenette makes a longer stay feel unhurried.',
-    images: [roomImages[15], roomImages[4], roomImages[9], roomImages[11], roomImages[16]],
+  {
+    index: '02 / 03',
+    room: rooms.find((r) => r.id === 'king-room-with-balcony') ?? rooms[1],
+    label: '3 Guests',
+    images: pick(kingRoomImages.length ? [...kingRoomImages, ...balconyImages] : balconyImages),
   },
-  'family-suite': {
-    intro:
-      'An expansive 1,292 sq. ft. suite with king and full bedding, a private lounge, and room for five to six guests.',
-    note: 'A private lounge and dining area give the whole party somewhere to gather — or disappear into.',
-    images: [roomImages[19], roomImages[3], roomImages[7], roomImages[12], roomImages[18]],
+  {
+    index: '03 / 03',
+    room: rooms.find((r) => r.id === 'family-suite') ?? rooms[2],
+    label: '4+ Guests',
+    images: pick(familySuiteImages),
   },
-}
-
-const panelImages: Record<string, PropertyImage> = {
-  'double-room': suiteDetails['double-room'].images[0],
-  'king-room-with-balcony': suiteDetails['king-room-with-balcony'].images[0],
-  'family-suite': suiteDetails['family-suite'].images[0],
-}
-
-const suitePanels: SuitePanel[] = rooms.map((room) => ({
-  kind: 'suite',
-  id: room.id,
-  name: room.name,
-  kicker: 'Signature stay',
-  view: room.view,
-  size: `${room.sizeSqft.toLocaleString()} sq. ft.`,
-  guests: room.maxGuests,
-  image: panelImages[room.id] ?? roomImages[0],
-  cursorLabel: 'Inspect Suite',
-  room,
-}))
-
-const gardenPanel: GardenPanel = {
-  kind: 'garden',
-  id: 'garden-outdoor-lounge',
-  name: 'The Garden & Outdoor Fireplace Lounge',
-  kicker: 'The garden room',
-  view: 'Open-air · Starlit lawn',
-  size: 'Open-air',
-  guests: 'All guests',
-  image: gardenAndAmenities[10],
-  cursorLabel: 'Wander the garden',
-}
-
-const panels: Panel[] = [...suitePanels, gardenPanel]
-
-const extraAmenities = [
-  'Garden access',
-  'Artisanal coffee house',
-  '24-hour front desk',
 ]
 
 export function RoomsShowcase() {
-  const { lenis, scrollTo } = useSmoothScroll()
-  const { openBooking } = useBooking()
-  const sectionRef = useRef<HTMLElement>(null)
+  const scope = useRef<HTMLElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
-  const cursorRef = useRef<HTMLDivElement>(null)
-  const cursorX = useRef<((value: number) => void) | null>(null)
-  const cursorY = useRef<((value: number) => void) | null>(null)
+  const mobileTrackRef = useRef<HTMLDivElement>(null)
+  const mobileProgressRef = useRef<HTMLDivElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const drawerScrollRef = useRef<HTMLDivElement>(null)
-  const drawerImageRef = useRef<HTMLImageElement>(null)
-  const sourceImageRef = useRef<HTMLImageElement | null>(null)
-  const openMorphRef = useRef<ImageMorph | null>(null)
-  const closeMorphRef = useRef<ImageMorph | null>(null)
-  const closingRef = useRef(false)
-  const lastFocusedRef = useRef<HTMLElement | null>(null)
+  const { lenis } = useSmoothScroll()
+  const { openBooking } = useBooking()
 
-  const [activePanel, setActivePanel] = useState(0)
-  const [cursorLabel, setCursorLabel] = useState<string | null>(null)
-  const [selectedRoom, setSelectedRoom] = useState<RoomSpec | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [activeShot, setActiveShot] = useState(0)
+  const [active, setActive] = useState(0)
+  const [drawer, setDrawer] = useState<Suite | null>(null)
+  const [drawerImg, setDrawerImg] = useState(0)
+  const [mobileIndex, setMobileIndex] = useState(0)
 
-  const selectedDetail = selectedRoom ? suiteDetails[selectedRoom.id] : null
-  const selectedImages = selectedDetail?.images ?? []
-  const selectedImage = selectedImages[activeShot] ?? selectedImages[0]
-  const selectedRoomIndex = selectedRoom
-    ? rooms.findIndex((room) => room.id === selectedRoom.id)
-    : -1
-  const selectedAmenities = selectedRoom
-    ? [...selectedRoom.highlights, ...extraAmenities]
-    : []
+  const activeSuite = suites[active]
 
-  const canUseMagneticCursor = () =>
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Desktop pinned stage
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
 
-  useGSAP(
-    () => {
-      if (!cursorRef.current) return
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const section = pinRef.current
+      const track = trackRef.current
+      const progress = progressRef.current
+      if (!section || !track) return
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const duration = reduced ? 0 : 0.34
+      const panels = gsap.utils.toArray<HTMLElement>(track.querySelectorAll('[data-suite-panel]'))
+      const images = gsap.utils.toArray<HTMLElement>(track.querySelectorAll('[data-suite-image]'))
+      const total = panels.length
+      if (total < 2) return
 
-      gsap.set(cursorRef.current, { xPercent: -50, yPercent: -50 })
-      cursorX.current = gsap.quickTo(cursorRef.current, 'x', {
-        duration,
-        ease: 'power3.out',
-      })
-      cursorY.current = gsap.quickTo(cursorRef.current, 'y', {
-        duration,
-        ease: 'power3.out',
-      })
+      gsap.set(panels, { autoAlpha: 0 })
+      gsap.set(panels[0], { autoAlpha: 1 })
+      gsap.set(images, { clipPath: 'inset(0 0 0 0)', scale: 1 })
+      images.slice(1).forEach((img) => gsap.set(img, { clipPath: 'inset(100% 0 0 0)', scale: 1.04 }))
 
-      return () => {
-        cursorX.current = null
-        cursorY.current = null
-      }
-    },
-    { scope: sectionRef },
-  )
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia()
-
-      mm.add(
-        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-        () => {
-          const section = sectionRef.current
-          const track = trackRef.current
-          if (!section || !track) return
-
-          const distance = () =>
-            Math.max(0, track.scrollWidth - window.innerWidth)
-
-          const tween = gsap.to(track, {
-            x: () => -distance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 80px',
-              end: () => `+=${distance()}`,
-              pin: true,
-              scrub: 1,
-              invalidateOnRefresh: true,
-              refreshPriority: -1,
-              onUpdate: (self) => {
-                const nextIndex = Math.min(
-                  panels.length - 1,
-                  Math.round(self.progress * (panels.length - 1)),
-                )
-                setActivePanel((current) =>
-                  current === nextIndex ? current : nextIndex,
-                )
-
-                if (progressRef.current) {
-                  progressRef.current.style.transform = `scaleX(${self.progress})`
-                }
-              },
-            },
-          })
-
-          return () => {
-            tween.scrollTrigger?.kill()
-            tween.kill()
-          }
-        },
-      )
-
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.set(trackRef.current, { x: 0 })
-        if (progressRef.current) {
-          progressRef.current.style.transform = 'scaleX(0)'
-        }
-      })
-
-      return () => mm.revert()
-    },
-    { scope: sectionRef },
-  )
-
-  const finishDrawerClose = useCallback((after?: () => void) => {
-    setDrawerOpen(false)
-    setCursorLabel(null)
-    closingRef.current = false
-    if (after) window.setTimeout(after, 80)
-  }, [])
-
-  const closeDrawer = useCallback(
-    (options?: { after?: () => void; animate?: boolean }) => {
-      if (!drawerOpen || closingRef.current) return
-
-      closingRef.current = true
-      openMorphRef.current?.cancel()
-      openMorphRef.current = null
-
-      const source = sourceImageRef.current
-      const target = drawerImageRef.current
-
-      if (options?.animate === false || !source || !target) {
-        finishDrawerClose(options?.after)
-        return
-      }
-
-      closeMorphRef.current = morphImage({
-        from: target,
-        to: source,
-        duration: 0.9,
-        onComplete: () => {
-          closeMorphRef.current = null
-          finishDrawerClose(options?.after)
+      const tl = gsap.timeline({
+        defaults: { ease: 'power3.inOut' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${window.innerHeight * (total - 0.2)}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const idx = Math.min(total - 1, Math.round(self.progress * (total - 1)))
+            setActive((prev) => (prev === idx ? prev : idx))
+            if (progress) gsap.set(progress, { scaleX: total === 1 ? 1 : self.progress })
+          },
         },
       })
-    },
-    [drawerOpen, finishDrawerClose],
-  )
 
-  const openSuite = (room: RoomSpec, trigger: HTMLButtonElement) => {
-    closeMorphRef.current?.cancel()
-    closeMorphRef.current = null
-    closingRef.current = false
-    sourceImageRef.current = trigger.querySelector('img')
-    lastFocusedRef.current = trigger
-    setSelectedRoom(room)
-    setActiveShot(0)
-    setDrawerOpen(true)
-    setCursorLabel(null)
-  }
-
-  useLayoutEffect(() => {
-    if (!drawerOpen) return
-
-    const source = sourceImageRef.current
-    const target = drawerImageRef.current
-    if (!source || !target) return
-
-    let frame = 0
-    let morph: ImageMorph | null = null
-
-    frame = window.requestAnimationFrame(() => {
-      morph = morphImage({ from: source, to: target, duration: 1.05 })
-      openMorphRef.current = morph
+      panels.forEach((panel, i) => {
+        if (i === 0) return
+        const prev = panels[i - 1]
+        const img = images[i]
+        const prevImg = images[i - 1]
+        const pos = i - 1
+        tl.to(prev, { autoAlpha: 0, y: -24, duration: 0.35 }, pos)
+          .fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.35 }, pos + 0.1)
+        if (img) tl.fromTo(img, { clipPath: 'inset(100% 0 0 0)', scale: 1.04 }, { clipPath: 'inset(0% 0 0 0)', scale: 1, duration: 0.6, ease: 'power3.out' }, pos)
+        if (prevImg) tl.to(prevImg, { scale: 1.03, duration: 0.6, ease: 'none' }, pos)
+      })
     })
 
-    return () => {
-      window.cancelAnimationFrame(frame)
-      morph?.cancel()
-      if (openMorphRef.current === morph) openMorphRef.current = null
-    }
-  }, [drawerOpen])
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: reduce)', () => {
+      const panels = gsap.utils.toArray<HTMLElement>('[data-suite-panel]')
+      panels.forEach((p, i) => gsap.set(p, { autoAlpha: i === 0 ? 1 : 0 }))
+    })
 
-  useEffect(
-    () => () => {
-      openMorphRef.current?.cancel()
-      closeMorphRef.current?.cancel()
-    },
-    [],
-  )
+    return () => mm.revert()
+  }, { scope })
+
+  // Mobile progress tracking
+  useEffect(() => {
+    const el = mobileTrackRef.current
+    if (!el) return
+    const onScroll = () => {
+      const max = el.scrollWidth - el.clientWidth
+      const p = max > 0 ? el.scrollLeft / max : 0
+      if (mobileProgressRef.current) mobileProgressRef.current.style.transform = `scaleX(${0.2 + p * 0.8})`
+      const idx = Math.round(p * (suites.length - 1))
+      setMobileIndex(Math.min(suites.length - 1, Math.max(0, idx)))
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Drawer open/close (Flip)
+  const flipStateRef = useRef<Flip.FlipState | null>(null)
+
+  const openDrawer = useCallback((suite: Suite, origin: HTMLElement) => {
+    const img = origin.querySelector('img')
+    flipStateRef.current = img ? Flip.getState(img) : null
+    setDrawerImg(0)
+    setDrawer(suite)
+  }, [])
+
+  useGSAP(() => {
+    const panel = drawerRef.current
+    if (!drawer || !panel) return
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'power3.out' })
+      gsap.fromTo('[data-drawer-sheet]', { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', delay: 0.04 })
+      const target = panel.querySelector<HTMLElement>('[data-drawer-hero]')
+      if (flipStateRef.current && target) {
+        Flip.from(flipStateRef.current, { targets: target, duration: 0.9, ease: 'expo.out', absolute: true, simple: true })
+      }
+    })
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      gsap.set(panel, { autoAlpha: 1 })
+      gsap.set('[data-drawer-sheet]', { autoAlpha: 1, y: 0 })
+    })
+    return () => mm.revert()
+  }, { scope, dependencies: [drawer] })
+
+  const closeDrawer = useCallback(() => {
+    const panel = drawerRef.current
+    if (!panel) { setDrawer(null); return }
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.to('[data-drawer-sheet]', { y: 30, autoAlpha: 0, duration: 0.45, ease: 'power3.inOut' })
+      gsap.to(panel, { autoAlpha: 0, duration: 0.45, ease: 'power3.inOut', onComplete: () => setDrawer(null) })
+    })
+    mm.add('(prefers-reduced-motion: reduce)', () => { setDrawer(null) })
+  }, [])
 
   useEffect(() => {
-    if (!drawerOpen) return
-
-    const previousOverflow = document.body.style.overflow
+    if (!drawer) return
+    const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     lenis?.stop()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeDrawer() }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; lenis?.start(); window.removeEventListener('keydown', onKey) }
+  }, [drawer, lenis, closeDrawer])
 
-    const focusTimer = window.setTimeout(() => {
-      drawerScrollRef.current?.scrollTo(0, 0)
-      closeRef.current?.focus()
-    }, 60)
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        closeDrawer()
-        return
-      }
-
-      if (closingRef.current) return
-
-      if (event.key === 'ArrowRight') {
-        event.preventDefault()
-        setActiveShot((current) =>
-          selectedImages.length === 0
-            ? current
-            : (current + 1) % selectedImages.length,
-        )
-        return
-      }
-
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault()
-        setActiveShot((current) =>
-          selectedImages.length === 0
-            ? current
-            : (current - 1 + selectedImages.length) % selectedImages.length,
-        )
-        return
-      }
-
-      if (event.key !== 'Tab') return
-
-      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled])',
-      )
-      if (!focusable || focusable.length === 0) return
-
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (!first || !last) return
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      window.clearTimeout(focusTimer)
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
-      lenis?.start()
-      window.setTimeout(() => lastFocusedRef.current?.focus(), 0)
-    }
-  }, [closeDrawer, drawerOpen, lenis, selectedImages.length])
-
-  const moveCursor = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType !== 'mouse' || !canUseMagneticCursor()) return
-    if (!cursorX.current || !cursorY.current) return
-
-    const rect = event.currentTarget.getBoundingClientRect()
-    const offsetX =
-      ((event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)) * 16
-    const offsetY =
-      ((event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)) * 12
-
-    cursorX.current(event.clientX + offsetX)
-    cursorY.current(event.clientY + offsetY)
-  }
-
-  const enterCursor = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-    label: string,
-  ) => {
-    if (event.pointerType !== 'mouse' || !canUseMagneticCursor()) return
-    setCursorLabel(label)
-    moveCursor(event)
-  }
-
-  const leaveCursor = () => setCursorLabel(null)
-
-  const stepShot = (direction: number) => {
-    if (selectedImages.length === 0) return
-    setActiveShot(
-      (current) =>
-        (current + direction + selectedImages.length) % selectedImages.length,
-    )
+  const reserve = (suite: Suite) => {
+    closeDrawer()
+    openBooking({ selection: { roomId: suite.room.id } })
   }
 
   return (
-    <>
-      <section
-        id="stay"
-        ref={sectionRef}
-        className="rooms-showcase relative bg-banyan text-limestone lg:h-[calc(100svh-5rem)] lg:overflow-hidden"
-      >
-        <div className="flex flex-col pb-28 pt-16 lg:h-full lg:pb-[7.5rem] lg:pt-8">
-          <div className="editorial-container flex flex-col justify-between gap-7 lg:flex-row lg:items-end lg:gap-10">
-            <div className="max-w-2xl">
-              <p className="micro-label text-terracotta">Rooms &amp; garden</p>
-              <h2 className="rooms-heading mt-4 max-w-[14ch] text-display-2 text-limestone">
-                Three rooms. One garden.
+    <section ref={scope} id="suites" className="bg-limestone" aria-labelledby="rooms-heading">
+      {/* Desktop pinned editorial stage */}
+      <div ref={pinRef} className="hidden lg:block">
+        <div ref={trackRef} className="relative min-h-svh">
+          <div className="editorial-container grid min-h-svh grid-cols-12 gap-8 py-24">
+            <div className="col-span-4 flex flex-col justify-center">
+              <p className="micro-label text-terracotta-ink">The suites</p>
+              <h2 id="rooms-heading" data-reveal className="mt-6 max-w-[8ch] text-display-2 text-banyan">
+                Three ways to settle in.
               </h2>
-              <p className="rooms-intro mt-5 max-w-md text-sm leading-relaxed text-limestone/65">
-                Choose a nature-facing double, a balcony king, or a family suite
-                with room to spread out. At the end of the reel, the garden and
-                outdoor fireplace lounge remain open to everyone.
-              </p>
-            </div>
-
-            <div className="flex items-end justify-between gap-8 lg:min-w-52">
-              <div className="lg:hidden">
-                <p className="micro-label text-limestone/55">Swipe to explore</p>
-                <p className="mt-2 font-sans text-2xl font-medium leading-none tabular-nums text-limestone">
-                  04 panels
-                </p>
+              <div className="relative mt-12 min-h-[18rem]">
+                {suites.map((s, i) => (
+                  <div
+                    key={s.room.id}
+                    data-suite-panel
+                    className={`absolute inset-x-0 top-0 ${i === active ? '' : 'pointer-events-none'}`}
+                    aria-hidden={i !== active}
+                  >
+                    <p className="micro-label tabular-nums text-lichen">{s.index}</p>
+                    <h3 className="mt-4 font-display text-[clamp(2rem,3.2vw,3.5rem)] leading-[0.98] tracking-[-0.025em] text-banyan">
+                      {s.room.name}
+                    </h3>
+                    <p className="mt-3 font-sans text-[0.82rem] tracking-[0.04em] text-lichen">
+                      {s.label} · {s.room.sizeSqft.toLocaleString()} sq. ft. · {s.room.view}
+                    </p>
+                    <ul className="mt-6 space-y-2 border-t border-hairline pt-5">
+                      {s.room.highlights.slice(0, 4).map((h) => (
+                        <li key={h} className="flex items-center gap-3 font-sans text-[0.78rem] text-lichen">
+                          <span className="h-px w-3 bg-terracotta/60" aria-hidden="true" />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      data-cursor="suite"
+                      onClick={(e) => openDrawer(s, e.currentTarget)}
+                      className="group mt-8 inline-flex items-center gap-3 border-b border-banyan/30 pb-2 font-sans text-[0.7rem] font-medium uppercase tracking-[0.18em] text-banyan transition-colors duration-300 hover:border-terracotta hover:text-terracotta"
+                    >
+                      View this suite
+                      <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
 
-              <div className="hidden items-end gap-5 lg:flex">
-                <div className="text-right">
-                  <span
-                    aria-live="polite"
-                    className="font-sans text-4xl font-medium leading-none tabular-nums text-limestone"
-                  >
-                    {String(activePanel + 1).padStart(2, '0')}
-                  </span>
-                  <span className="micro-label ml-1 tabular-nums text-limestone/45">/ 04</span>
+              <div className="mt-auto pt-10">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="micro-label tabular-nums text-lichen">{activeSuite.index}</span>
+                  <span className="micro-label text-lichen/60">Scroll</span>
                 </div>
-                <div className="w-28 pb-1">
-                  <div className="h-px w-full bg-limestone/20">
-                    <div
-                      ref={progressRef}
-                      className="h-px origin-left bg-terracotta"
-                      style={{ transform: 'scaleX(0)' }}
+                <div className="mt-3 h-px bg-banyan/10">
+                  <div ref={progressRef} className="h-px origin-left bg-terracotta" style={{ transform: 'scaleX(0)' }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="relative col-span-7 col-start-6">
+              <div className="relative h-[78svh] overflow-hidden border border-hairline bg-travertine">
+                {suites.map((s, i) => (
+                  <div
+                    key={s.room.id}
+                    data-suite-image
+                    className="absolute inset-0"
+                    style={{ zIndex: i === active ? 2 : 1 }}
+                    aria-hidden={i !== active}
+                  >
+                    <img
+                      src={s.images[0]?.src}
+                      alt={s.images[0]?.alt ?? s.room.name}
+                      className="h-full w-full object-cover"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
                     />
                   </div>
-                  <p className="micro-label mt-3 text-limestone/45">
-                    Scroll to explore
-                  </p>
+                ))}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-banyan/45 to-transparent p-6 pt-24">
+                  <p className="micro-label text-limestone/80">{activeSuite.room.view}</p>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div className="rooms-track-viewport mt-8 min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto lg:mt-6 lg:snap-none lg:overflow-hidden">
-            <div
-              ref={trackRef}
-              className="flex w-max gap-4 px-[var(--spacing-gutter)] lg:h-full lg:gap-6"
-            >
-              {panels.map((panel, index) => {
-                const room = panel.kind === 'suite' ? panel.room : null
-                const number = String(index + 1).padStart(2, '0')
-
-                return (
-                  <button
-                    key={panel.id}
-                    type="button"
-                    aria-label={
-                      room
-                        ? `Inspect ${panel.name}`
-                        : 'Explore the garden and outdoor fireplace lounge'
-                    }
-                    onClick={(event) => {
-                      if (room) {
-                        openSuite(room, event.currentTarget)
-                      } else {
-                        setCursorLabel(null)
-                        scrollTo('#amenities')
-                      }
-                    }}
-                    onPointerEnter={(event) =>
-                      enterCursor(event, panel.cursorLabel)
-                    }
-                    onPointerMove={moveCursor}
-                    onPointerLeave={leaveCursor}
-                    className="group relative flex h-[68svh] max-h-[40rem] w-[82vw] max-w-[26rem] shrink-0 snap-start flex-col text-left lg:h-full lg:max-h-none lg:w-[56vw] lg:max-w-[50rem] lg:cursor-none"
-                  >
-                    <span className="relative block min-h-0 flex-1 overflow-hidden border border-limestone/15 transition-colors duration-500 group-hover:border-limestone/40">
-                      <img
-                        src={panel.image.src}
-                        alt={panel.image.alt}
-                        className="h-full w-full object-cover transition-transform duration-[1.4s] ease-serenity group-hover:scale-[1.035]"
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-linear-to-t from-banyan/85 via-banyan/8 to-transparent"
-                      />
-                      <span className="absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-5 sm:p-6">
-                        <span className="micro-label tabular-nums text-limestone/75">
-                          {number} / {panel.kicker}
-                        </span>
-                        <span className="micro-label text-right text-limestone/55">
-                          {panel.view}
-                        </span>
-                      </span>
-                      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-5 sm:p-6">
-                        <span className="min-w-0">
-                          <span className="micro-label text-limestone/60">
-                            {room ? room.view : 'The outdoor room'}
-                          </span>
-                          <span className="mt-2 block max-w-[19ch] font-display text-[clamp(1.55rem,3vw,3rem)] leading-[0.95] tracking-[-0.02em] text-limestone">
-                            {panel.name}
-                          </span>
-                        </span>
-                        <ArrowUpRight
-                          size={20}
-                          strokeWidth={1.25}
-                          aria-hidden="true"
-                          className="mb-1 shrink-0 text-limestone/60 transition-all duration-500 ease-serenity group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-limestone"
-                        />
-                      </span>
-                    </span>
-
-                    <span className="mt-4 flex min-h-10 items-start justify-between gap-6 border-t border-limestone/15 pt-4">
-                      <span className="flex flex-wrap gap-x-7 gap-y-2">
-                        <span className="block">
-                          <span className="micro-label block text-limestone/45">
-                            Size
-                          </span>
-                          <span className="mt-1 block text-sm tabular-nums text-limestone/85">
-                            {panel.size}
-                          </span>
-                        </span>
-                        <span className="block">
-                          <span className="micro-label block text-limestone/45">
-                            Guests
-                          </span>
-                          <span className="mt-1 block text-sm tabular-nums text-limestone/85">
-                            {panel.guests}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="micro-label shrink-0 pt-1 text-limestone/45">
-                        {room ? 'Inspect suite' : 'Visit'}
-                      </span>
-                    </span>
-                  </button>
-                )
-              })}
             </div>
           </div>
         </div>
-      </section>
-
-      <div
-        ref={cursorRef}
-        aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-[70] hidden items-center gap-3 border border-banyan/15 bg-limestone px-4 py-3 text-banyan transition-opacity duration-300 ease-serenity [will-change:transform] lg:flex ${
-          cursorLabel ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <span className="micro-label">{cursorLabel}</span>
-        <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
       </div>
 
-      <div
-        aria-hidden={!drawerOpen}
-        inert={!drawerOpen}
-        className={`fixed inset-0 z-[120] transition-[opacity,visibility] duration-500 ease-serenity ${
-          drawerOpen
-            ? 'visible pointer-events-auto opacity-100'
-            : 'invisible pointer-events-none opacity-0'
-        }`}
-      >
-        <div
-          onClick={() => closeDrawer()}
-          aria-hidden="true"
-          className="absolute inset-0 bg-banyan/55"
-        />
+      {/* Mobile tactile snap carousel */}
+      <div className="py-section lg:hidden">
+        <div className="editorial-container">
+          <p className="micro-label text-terracotta-ink">The suites</p>
+          <h2 className="mt-6 max-w-[9ch] text-display-2 text-banyan">Three ways to settle in.</h2>
+        </div>
+        <div ref={mobileTrackRef} className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {suites.map((s) => (
+            <article key={s.room.id} className="min-w-[84vw] snap-center sm:min-w-[70vw]">
+              <button type="button" className="block w-full text-left" onClick={(e) => openDrawer(s, e.currentTarget)} data-cursor="suite">
+                <figure className="overflow-hidden border border-hairline bg-travertine">
+                  <img src={s.images[0]?.src} alt={s.images[0]?.alt ?? s.room.name} loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover" />
+                </figure>
+              </button>
+              <div className="mt-4 border-t border-hairline pt-4">
+                <p className="micro-label tabular-nums text-lichen">{s.index}</p>
+                <h3 className="mt-2 font-display text-[2rem] leading-[1] tracking-[-0.02em] text-banyan">{s.room.name}</h3>
+                <p className="mt-2 font-sans text-[0.78rem] tabular-nums tracking-[0.02em] text-lichen">{s.label} · {s.room.sizeSqft.toLocaleString()} sq. ft.</p>
+                <button type="button" onClick={(e) => openDrawer(s, e.currentTarget)} className="mt-4 inline-flex items-center gap-2 font-sans text-[0.68rem] font-medium uppercase tracking-[0.16em] text-terracotta-ink">
+                  View suite <ArrowUpRight size={13} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="editorial-container mt-8">
+          <div className="flex items-center justify-between">
+            <span className="micro-label tabular-nums text-lichen">{suites[mobileIndex]?.index}</span>
+            <span className="micro-label text-lichen/60">Swipe</span>
+          </div>
+          <div className="mt-3 h-px bg-banyan/10">
+            <div ref={mobileProgressRef} className="h-px origin-left bg-terracotta" style={{ transform: 'scaleX(0.2)' }} />
+          </div>
+        </div>
+      </div>
 
+      {/* Suite Drawer (Flip shared element) */}
+      {drawer && (
         <div
           ref={drawerRef}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="suite-drawer-title"
-          className="absolute inset-y-0 right-0 flex h-full w-full max-w-[34rem] flex-col border-l border-hairline bg-limestone"
+          aria-label={drawer.room.name}
+          className="fixed inset-0 z-[120] bg-banyan/50 md:backdrop-blur-[2px]"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) closeDrawer() }}
         >
-          {selectedRoom && selectedImage ? (
-            <>
-              <div className="hairline-b flex items-center justify-between gap-4 px-5 py-4 sm:px-7">
-                <div>
-                  <p className="micro-label tabular-nums text-terracotta-ink">
-                    Suite {String(selectedRoomIndex + 1).padStart(2, '0')} ·{' '}
-                    {selectedRoom.view}
-                  </p>
-                  <p className="mt-1.5 font-display text-xl leading-none text-banyan">
-                    Nature Nest In
-                  </p>
-                </div>
-                <button
-                  ref={closeRef}
-                  type="button"
-                  onClick={() => closeDrawer()}
-                  aria-label="Close suite details"
-                  className="hairline inline-flex h-10 w-10 items-center justify-center text-banyan transition-colors duration-500 hover:border-banyan hover:text-terracotta-ink"
-                >
-                  <X size={17} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </div>
+          <div data-drawer-sheet className="absolute inset-y-0 right-0 w-full overflow-y-auto bg-limestone md:w-[min(92vw,72rem)] md:border-l md:border-hairline">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-hairline bg-limestone/95 px-6 py-4 md:px-10 md:backdrop-blur-md">
+              <p className="micro-label tabular-nums text-lichen">{drawer.index} <span className="mx-2 text-banyan/20">/</span> <span className="text-banyan">{drawer.room.name}</span></p>
+              <button type="button" onClick={closeDrawer} className="inline-flex items-center gap-2 font-sans text-[0.68rem] font-medium uppercase tracking-[0.16em] text-lichen transition-colors hover:text-banyan">
+                Close <X size={16} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
 
-              <div ref={drawerScrollRef} className="min-h-0 flex-1 overflow-y-auto">
-                <div className="relative h-56 overflow-hidden bg-travertine">
+            <div className="grid gap-0 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <figure className="relative overflow-hidden bg-travertine">
                   <img
-                    ref={drawerImageRef}
-                    key={selectedImage.src}
-                    src={selectedImage.src}
-                    alt={selectedImage.alt}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
+                    data-drawer-hero
+                    src={drawer.images[drawerImg]?.src}
+                    alt={drawer.images[drawerImg]?.alt ?? drawer.room.name}
+                    className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-auto lg:min-h-[72svh]"
                     decoding="async"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-linear-to-t from-banyan/65 via-banyan/5 to-transparent"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => stepShot(-1)}
-                    aria-label="Previous photograph"
-                    className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-limestone/30 bg-banyan/45 text-limestone transition-colors hover:border-limestone hover:text-terracotta"
-                  >
-                    <ChevronLeft size={17} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => stepShot(1)}
-                    aria-label="Next photograph"
-                    className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center border border-limestone/30 bg-banyan/45 text-limestone transition-colors hover:border-limestone hover:text-terracotta"
-                  >
-                    <ChevronRight size={17} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-
-                  <p className="micro-label absolute bottom-4 right-4 tabular-nums text-limestone/70">
-                    {String(activeShot + 1).padStart(2, '0')} /{' '}
-                    {String(selectedImages.length).padStart(2, '0')}
-                  </p>
-                </div>
-
-                <div className="flex gap-2 overflow-x-auto px-5 py-3 sm:px-7">
-                  {selectedImages.map((image, index) => (
-                    <button
-                      key={`${image.src}-${index}`}
-                      type="button"
-                      onClick={() => setActiveShot(index)}
-                      aria-label={`Show photograph ${index + 1}`}
-                      aria-current={index === activeShot ? 'true' : undefined}
-                      className={`h-12 w-16 shrink-0 overflow-hidden border transition-opacity duration-300 ${
-                        index === activeShot
-                          ? 'border-banyan opacity-100'
-                          : 'border-hairline opacity-55 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={image.src}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </button>
-                  ))}
-                </div>
-
-                <div className="px-5 pb-8 pt-3 sm:px-7">
-                  <p className="micro-label text-terracotta-ink">The stay</p>
-                  <h2
-                    id="suite-drawer-title"
-                    className="mt-3 text-display-3 text-banyan"
-                  >
-                    {selectedRoom.name}
-                  </h2>
-                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-lichen">
-                    {selectedDetail?.intro}
-                  </p>
-
-                  <dl className="mt-7 grid grid-cols-2 border-t border-hairline">
-                    <div className="border-b border-hairline py-4 pr-5">
-                      <dt className="micro-label text-lichen">Size</dt>
-                      <dd className="mt-2 font-sans text-xl font-medium leading-none tabular-nums text-banyan">
-                        {selectedRoom.sizeSqft.toLocaleString()} sq. ft.
-                      </dd>
-                      <dd className="mt-1 text-[0.68rem] tabular-nums text-lichen">
-                        {selectedRoom.sizeSqm} m²
-                      </dd>
+                  {drawer.images.length > 1 && (
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 bg-gradient-to-t from-banyan/60 to-transparent p-5 pt-16">
+                      <button type="button" onClick={() => setDrawerImg((v) => (v - 1 + drawer.images.length) % drawer.images.length)} className="inline-flex h-10 w-10 items-center justify-center border border-limestone/35 text-limestone transition-colors hover:bg-limestone hover:text-banyan" aria-label="Previous photo">
+                        <ChevronLeft size={16} strokeWidth={1.5} />
+                      </button>
+                      <span className="font-sans text-[0.68rem] tabular-nums tracking-[0.14em] text-limestone/85">{String(drawerImg + 1).padStart(2, '0')} / {String(drawer.images.length).padStart(2, '0')}</span>
+                      <button type="button" onClick={() => setDrawerImg((v) => (v + 1) % drawer.images.length)} className="inline-flex h-10 w-10 items-center justify-center border border-limestone/35 text-limestone transition-colors hover:bg-limestone hover:text-banyan" aria-label="Next photo">
+                        <ChevronRight size={16} strokeWidth={1.5} />
+                      </button>
                     </div>
-                    <div className="border-b border-hairline py-4 pl-5">
-                      <dt className="micro-label text-lichen">Guests</dt>
-                      <dd className="mt-2 font-sans text-xl font-medium leading-none tabular-nums text-banyan">
-                        {selectedRoom.maxGuests}
-                      </dd>
-                    </div>
-                    <div className="col-span-2 border-b border-hairline py-4">
-                      <dt className="micro-label text-lichen">View</dt>
-                      <dd className="mt-2 font-display text-2xl leading-none text-banyan">
-                        {selectedRoom.view}
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="mt-7">
-                    <p className="micro-label text-terracotta-ink">
-                      Balcony &amp; amenities
-                    </p>
-                    <ul className="mt-4 grid gap-x-5 gap-y-3 sm:grid-cols-2">
-                      {selectedAmenities.map((amenity) => (
-                        <li
-                          key={amenity}
-                          className="flex items-start gap-2.5 text-sm text-lichen"
-                        >
-                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-terracotta" />
-                          {amenity}
-                        </li>
-                      ))}
-                    </ul>
+                  )}
+                </figure>
+                {drawer.images.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto border-t border-hairline p-3 [scrollbar-width:none]">
+                    {drawer.images.map((img, i) => (
+                      <button key={img.src} type="button" onClick={() => setDrawerImg(i)} className={`h-16 w-20 shrink-0 overflow-hidden border transition-opacity duration-300 ${i === drawerImg ? 'border-banyan opacity-100' : 'border-transparent opacity-50 hover:opacity-80'}`} aria-label={`Show photo ${i + 1}`}>
+                        <img src={img.src} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
+                      </button>
+                    ))}
                   </div>
+                )}
+              </div>
 
-                  <p className="mt-7 border-t border-hairline pt-5 text-sm leading-relaxed text-lichen">
-                    {selectedDetail?.note}
-                  </p>
+              <div className="flex flex-col justify-center px-6 py-10 md:px-10 lg:col-span-5 lg:py-14">
+                <p className="micro-label text-terracotta-ink">{drawer.label}</p>
+                <h3 className="mt-5 font-display text-[clamp(2.2rem,4vw,3.8rem)] leading-[0.95] tracking-[-0.025em] text-banyan">{drawer.room.name}</h3>
+                <p className="mt-6 max-w-[28rem] text-lichen">
+                  A considered {drawer.room.sizeSqft.toLocaleString()} sq. ft. stay with {drawer.room.view.toLowerCase()}, designed for unhurried days in Auroville.
+                </p>
+
+                <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-hairline py-6">
+                  <div><dt className="micro-label text-lichen">Size</dt><dd className="mt-2 font-sans text-[0.95rem] tabular-nums text-banyan">{drawer.room.sizeSqft.toLocaleString()} sq. ft. <span className="text-lichen">/ {drawer.room.sizeSqm} m²</span></dd></div>
+                  <div><dt className="micro-label text-lichen">Capacity</dt><dd className="mt-2 font-sans text-[0.95rem] text-banyan">{drawer.room.maxGuests}</dd></div>
+                  <div><dt className="micro-label text-lichen">View</dt><dd className="mt-2 font-sans text-[0.95rem] text-banyan">{drawer.room.view}</dd></div>
+                  <div><dt className="micro-label text-lichen">Check-in / out</dt><dd className="mt-2 font-sans text-[0.95rem] tabular-nums text-banyan">12:00 PM / 11:00 AM</dd></div>
+                </dl>
+
+                <ul className="mt-6 space-y-3">
+                  {drawer.room.highlights.map((h) => (
+                    <li key={h} className="flex items-center gap-3 font-sans text-[0.82rem] text-lichen">
+                      <span className="h-px w-3 bg-terracotta/70" aria-hidden="true" />{h}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <button type="button" onClick={() => reserve(drawer)} className="inline-flex items-center justify-center bg-banyan px-7 py-4 font-sans text-[0.7rem] font-medium uppercase tracking-[0.18em] text-limestone transition-colors duration-300 hover:bg-terracotta">
+                    Reserve This Suite
+                  </button>
+                  <span className="font-sans text-[0.72rem] tracking-[0.02em] text-lichen">Direct enquiry · no payment here</span>
                 </div>
               </div>
-
-              <div className="hairline-t px-5 py-4 sm:px-7">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const trigger = lastFocusedRef.current
-                    const roomId = selectedRoom.id
-                    closeDrawer({
-                      after: () => {
-                        openBooking({
-                          selection: { roomId },
-                          trigger,
-                        })
-                      },
-                    })
-                  }}
-                  className="group flex w-full items-center justify-between gap-6 bg-banyan px-5 py-4 text-[0.68rem] font-medium uppercase tracking-[0.18em] text-limestone transition-colors duration-500 ease-serenity hover:bg-terracotta-ink"
-                >
-                  Begin reservation
-                  <ArrowUpRight
-                    size={15}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                    className="transition-transform duration-500 ease-serenity group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
-                </button>
-                <p className="mt-3 text-center text-[0.68rem] text-lichen/80">
-                  Direct concierge · 12:00 PM check-in
-                </p>
-              </div>
-            </>
-          ) : null}
+            </div>
+          </div>
         </div>
-      </div>
-    </>
+      )}
+    </section>
   )
 }
+
+
+
+
+

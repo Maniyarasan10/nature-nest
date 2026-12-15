@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { bookingAddOns } from '../data/bookingData'
 import type { BookingAddOnId } from '../data/bookingData'
-import { roomImages } from '../data/propertyImages'
+import { doubleRoomImages, kingRoomImages, familySuiteImages } from '../data/propertyImages'
 import type { PropertyImage } from '../data/propertyImages'
 import {
   checkInTime,
@@ -52,9 +52,9 @@ type ContactErrors = Partial<Record<'name' | 'email' | 'phone', string>>
 const steps = ['Your stay', 'Details', 'Review'] as const
 
 const roomPreviews: Record<string, PropertyImage> = {
-  'double-room': roomImages[0],
-  'king-room-with-balcony': roomImages[4],
-  'family-suite': roomImages[19],
+  'double-room': doubleRoomImages[0],
+  'king-room-with-balcony': kingRoomImages[0],
+  'family-suite': familySuiteImages[0],
 }
 
 const emptyContact = (): BookingContact => ({
@@ -100,7 +100,7 @@ export function BookingModal({
   const previousFocusRef = useRef<HTMLElement | null>(null)
 
   const room = rooms.find((entry) => entry.id === selection.roomId) ?? rooms[0]
-  const roomPreview = roomPreviews[room.id] ?? roomImages[0]
+  const roomPreview = roomPreviews[room.id] ?? doubleRoomImages[0]
   const nights = nightsBetween(selection.checkIn, selection.checkOut)
   const nightlyEstimate = nightlyEstimateForRoom(room.id)
   const selectedAddOns = useMemo(
@@ -249,7 +249,8 @@ export function BookingModal({
     confirmRequest()
   }
 
-  const directMessage = `Hello Nature Nest In, I would like to confirm my stay request ${reference || '(reference pending)'}: ${room.name}, ${formatBookingDate(selection.checkIn)} to ${formatBookingDate(selection.checkOut)}, ${selection.guests} guests.`
+    const addOnSummary = selectedAddOns.length ? ` Extras: ${selectedAddOns.map((a) => a.label).join(', ')}.` : ''
+  const directMessage = `Hello Nature Nest In, I would like to request a stay${reference ? ` (${reference})` : ''}.\nRoom: ${room.name}\nCheck-in: ${formatBookingDate(selection.checkIn)} (from ${checkInTime})\nCheck-out: ${formatBookingDate(selection.checkOut)} (until ${checkOutTime})\nGuests: ${selection.guests}\nNights: ${nights}\nIndicative estimate: ${formatInr(estimatedTotal)}.${addOnSummary}${contactDetails.name ? `\nName: ${contactDetails.name}` : ''}${contactDetails.notes.trim() ? `\nNotes: ${contactDetails.notes.trim()}` : ''}`
   const whatsappHref = `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(directMessage)}`
 
   return (
@@ -263,7 +264,7 @@ export function BookingModal({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className={`absolute inset-0 bg-banyan/55 backdrop-blur-[2px] transition-opacity duration-500 ${
+        className={`absolute inset-0 bg-banyan/55 transition-opacity duration-500 md:backdrop-blur-[2px] ${
           open ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -902,3 +903,4 @@ export function BookingModal({
     </div>
   )
 }
+

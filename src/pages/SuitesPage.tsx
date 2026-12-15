@@ -1,25 +1,28 @@
-import { AmenitiesSection } from '../components/AmenitiesSection'
 import { PageHero } from '../components/PageHero'
+import { ContinuousRoomStream } from '../components/ContinuousRoomStream'
+import { AmenitiesSection } from '../components/AmenitiesSection'
 import { ReserveSection } from '../components/ReserveSection'
-import { StaysSection } from '../components/StaysSection'
-import { photoByAlt } from '../data/curatedImages'
+import { familySuiteImages, kingRoomImages } from '../data/propertyImages'
 
 export function SuitesPage() {
-  const image = photoByAlt(/king room with balcony/i)
-
+  const image = kingRoomImages[0] ?? familySuiteImages[0]
   return (
     <>
       <PageHero
-        index="02"
-        eyebrow="Suites & Rates"
-        title="Three rooms, each opening to the garden."
-        intro="Choose a nature-facing double, a balcony king, or a family suite with room to spread out."
-        note="Every stay is 60 m² or larger, with a private balcony or terrace, free Wi-Fi, and direct access to the garden."
-        meta={['60–120 m²', 'Private balconies', '2–6 guests', 'From ₹8,500 / night']}
+        kicker="The suites"
+        title={
+          <>
+            Rooms that
+            <br />
+            <span className="italic">breathe.</span>
+          </>
+        }
+        lede="Three considered stays, each with its own light, garden view, and quiet rhythm. Made for slow mornings and unhurried nights in Auroville."
         image={image}
-        imageCaption="King Room with Balcony · Lush garden view"
+        note="2 – 3 signature rooms"
+        align="left"
       />
-      <StaysSection showIntro={false} showRates />
+      <ContinuousRoomStream />
       <AmenitiesSection />
       <ReserveSection />
     </>

@@ -1,11 +1,10 @@
 import { Hero } from '../components/Hero'
 import { StorySection } from '../components/StorySection'
 import { PhilosophySection } from '../components/PhilosophySection'
-import { RoomsShowcase } from '../components/RoomsShowcase'
-import { GalleryMasonry } from '../components/GalleryMasonry'
+import { ContinuousRoomStream } from '../components/ContinuousRoomStream'
 import { DayCycleSection } from '../components/DayCycleSection'
 import { AmenitiesSection } from '../components/AmenitiesSection'
-import { NeighbourhoodIndex } from '../components/NeighbourhoodIndex'
+import { GroundsAndExperiences } from '../components/GroundsAndExperiences'
 import { InteractiveLocationMap } from '../components/InteractiveLocationMap'
 import { ReserveSection } from '../components/ReserveSection'
 
@@ -19,11 +18,10 @@ export function HomePage({ start }: HomePageProps) {
       <Hero start={start} />
       <StorySection />
       <PhilosophySection />
-      <RoomsShowcase />
-      <GalleryMasonry />
-      <DayCycleSection />
+      <ContinuousRoomStream />
       <AmenitiesSection />
-      <NeighbourhoodIndex />
+      <DayCycleSection />
+      <GroundsAndExperiences />
       <InteractiveLocationMap />
       <ReserveSection />
     </>

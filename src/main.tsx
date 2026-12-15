@@ -11,7 +11,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <SmoothScrollProvider>
       <BookingProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <PageTransitionProvider>
             <App />
           </PageTransitionProvider>

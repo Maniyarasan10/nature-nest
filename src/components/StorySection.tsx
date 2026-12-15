@@ -1,104 +1,61 @@
-import { photo, photoByAlt } from '../data/curatedImages'
+import { buildingImages, outerSittingImages } from '../data/propertyImages'
 
 export function StorySection() {
-  const gardenHouse = photoByAlt(/blue house with a balcony/i)
-  const fireplace = photo(10)
-  const view = photo(13)
+  const gardenHouse = buildingImages[1] ?? buildingImages[0]
+  const gardenDetail = outerSittingImages[3] ?? outerSittingImages[0]
 
   return (
-    <section id="story" className="bg-travertine py-section">
+    <section className="py-section" aria-labelledby="story-heading">
       <div className="editorial-container">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <p className="micro-label text-terracotta-ink">The sanctuary</p>
-            <h2 data-reveal className="mt-6 max-w-[13ch] text-display-2 text-banyan">
-              Shaped by red earth, rain, and quiet.
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8 lg:items-start">
+          <div className="lg:col-span-4">
+            <p className="micro-label text-terracotta-ink">The place</p>
+            <h2
+              id="story-heading"
+              data-reveal
+              className="mt-6 max-w-[10ch] text-display-2 text-banyan"
+            >
+              Not a hotel. A home.
             </h2>
-          </div>
-          <div className="lg:col-span-5 lg:col-start-8 lg:pt-14">
-            <p data-reveal className="text-lede text-banyan">
-              Nature Nest In sits near Abri in Kuilapalayam, a short drive from
-              Matrimandir and the Bay of Bengal.
+            <p data-reveal className="mt-8 max-w-[30rem] text-lichen">
+              A small, family-kept sanctuary in Kuilapalayam. Three rooms, a generous garden, and real quiet.
             </p>
-            <p data-reveal className="mt-5 text-lichen">
-              The property is built around a lush tropical garden, with lime-washed
-              walls, laterite tones, and rooms that open to private balconies. Mornings
-              begin with coffee from the artisanal coffee house; evenings gather around
-              the outdoor fireplace and starlit lawn.
-            </p>
+            <div data-reveal className="mt-8 flex flex-wrap gap-2">
+              {['3 suites', '2–4+ guests', '12:00 PM check-in', '11:00 AM check-out'].map((item) => (
+                <span key={item} className="border border-hairline px-3 py-1.5 font-sans text-[0.66rem] uppercase tracking-[0.12em] tabular-nums text-lichen">
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-12 lg:gap-8">
-          <figure data-image-reveal className="overflow-hidden hairline lg:col-span-7">
+          <figure data-image-reveal className="overflow-hidden border border-hairline lg:col-span-5 lg:col-start-6">
             <img
               src={gardenHouse.src}
               alt={gardenHouse.alt}
-              className="aspect-[16/11] w-full object-cover"
               loading="lazy"
               decoding="async"
+              className="aspect-[4/5] w-full object-cover object-center sm:aspect-[3/4]"
             />
+            <figcaption className="border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">
+              The house at Nature Nest In
+            </figcaption>
           </figure>
 
-          <div className="flex flex-col gap-8 lg:col-span-4 lg:col-start-9">
-            <figure data-image-reveal className="overflow-hidden hairline">
-              <img
-                src={fireplace.src}
-                alt={fireplace.alt}
-                className="aspect-[4/5] w-full object-cover"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-hairline pt-6">
-              <div>
-                <dt className="micro-label text-lichen">Signature stays</dt>
-                <dd className="mt-2 font-sans text-3xl font-medium leading-none tabular-nums text-banyan">03</dd>
-              </div>
-              <div>
-                <dt className="micro-label text-lichen">Floor area</dt>
-                <dd className="mt-2 font-sans text-3xl font-medium leading-none tabular-nums text-banyan">
-                  60–120 m²
-                </dd>
-              </div>
-              <div>
-                <dt className="micro-label text-lichen">To Matrimandir</dt>
-                <dd className="mt-2 font-sans text-3xl font-medium leading-none tabular-nums text-banyan">
-                  2.6 km
-                </dd>
-              </div>
-              <div>
-                <dt className="micro-label text-lichen">To the sea</dt>
-                <dd className="mt-2 font-sans text-3xl font-medium leading-none tabular-nums text-banyan">
-                  3.9 km
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-
-        <div className="mt-16 grid gap-8 border-t border-hairline pt-10 lg:grid-cols-12">
-          <p data-reveal className="micro-label text-lichen lg:col-span-3">
-            A note on the pace
-          </p>
-          <blockquote
-            data-reveal
-            className="font-display text-title italic leading-[1.15] text-banyan lg:col-span-8 lg:col-start-5"
-          >
-            “Between the red earth and the sea, time moves a little slower.”
-          </blockquote>
           <figure
             data-image-reveal
-            className="hidden overflow-hidden hairline lg:col-span-1 lg:col-start-12 lg:block"
+            className="overflow-hidden border border-hairline lg:col-span-3 lg:col-start-11 lg:mt-32"
           >
             <img
-              src={view.src}
-              alt={view.alt}
-              className="aspect-[3/4] w-full object-cover"
+              src={gardenDetail.src}
+              alt={gardenDetail.alt}
               loading="lazy"
               decoding="async"
+              className="aspect-[4/5] w-full object-cover object-center"
             />
+            <figcaption className="mt-0 border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">
+              Garden paths, red earth
+            </figcaption>
           </figure>
         </div>
       </div>

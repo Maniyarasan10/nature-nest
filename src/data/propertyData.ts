@@ -11,10 +11,10 @@ export type RoomSpec = {
 export type Proximity = {
   name: string
   distanceKm: number
+  note?: string
 }
 
-export const checkInTime = '12:00 PM'
-export const checkOutTime = '11:00 AM'
+export const propertyName = 'Nature Nest In' as const
 
 export const address = {
   line1: 'Near Abri, Kuilapalayam',
@@ -22,17 +22,22 @@ export const address = {
   region: 'Pondicherry, Tamil Nadu',
   postalCode: '605101',
   country: 'India',
+  coordinates: { lat: 12.0069, lng: 79.8106 },
+  displayCoordinates: '12.0069° N · 79.8106° E',
 } as const
 
-export const proximities: Proximity[] = [
+export const checkInTime = '12:00 PM' as const
+export const checkOutTime = '11:00 AM' as const
+
+export const proximities: readonly Proximity[] = [
   { name: 'Matrimandir, Auroville', distanceKm: 2.6 },
   { name: 'Puducherry Airport (PNY)', distanceKm: 2.79 },
   { name: 'Serenity Beach', distanceKm: 3.93 },
   { name: 'Sri Aurobindo Ashram', distanceKm: 6.38 },
   { name: 'White Town Seaside Promenade', distanceKm: 6.8 },
-]
+] as const
 
-export const rooms: RoomSpec[] = [
+export const rooms: readonly RoomSpec[] = [
   {
     id: 'double-room',
     name: 'Double Room',
@@ -43,10 +48,9 @@ export const rooms: RoomSpec[] = [
       'Private Balcony',
       'Dining Area',
       'Air Conditioning',
-      'Refrigerator',
       'Free Wi-Fi',
     ],
-    maxGuests: '2–4 Guests',
+    maxGuests: 'Max 2 Guests',
   },
   {
     id: 'king-room-with-balcony',
@@ -56,11 +60,11 @@ export const rooms: RoomSpec[] = [
     view: 'Lush Garden View',
     highlights: [
       'Private Balcony / Terrace',
-      'Kitchenette',
-      'Dining Table',
+      'Kitchenette & Dining Table',
+      'Air Conditioning',
       'Free Wi-Fi',
     ],
-    maxGuests: '4 Guests',
+    maxGuests: 'Max 3 Guests',
   },
   {
     id: 'family-suite',
@@ -70,28 +74,28 @@ export const rooms: RoomSpec[] = [
     view: 'Expansive Garden View',
     highlights: [
       'King + Full Bedding',
-      'Private Lounge',
-      'Dining Area',
+      'Private Lounge & Dining Area',
+      'Air Conditioning',
       'Free Wi-Fi',
     ],
-    maxGuests: '5–6 Guests',
+    maxGuests: 'Max 4+ Guests',
   },
-]
+] as const
 
-export const amenities: string[] = [
+export const amenities: readonly string[] = [
   'Lush tropical garden',
-  'Outdoor fireplace & starlit lawn',
+  'Stone outdoor campfire & starlit lawn',
   'Artisanal coffee house',
   'Private balcony dining',
   'Free private parking',
   'Airport transfers',
-  'Car and bicycle hire',
+  'Bicycle & car hire',
   'Pet-friendly stays (on request)',
-  '24-hour front desk & concierge',
-]
+  '24-hour concierge',
+] as const
 
 export const property = {
-  name: 'Nature Nest In',
+  name: propertyName,
   address,
   checkInTime,
   checkOutTime,

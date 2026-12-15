@@ -1,5 +1,5 @@
 import { Clock, MapPin } from 'lucide-react'
-import { photo } from '../data/curatedImages'
+import { buildingImages, outerSittingImages } from '../data/propertyImages'
 import {
   address,
   checkInTime,
@@ -8,8 +8,8 @@ import {
 } from '../data/propertyData'
 
 export function LocationSection() {
-  const view = photo(16)
-  const entrance = photo(3)
+  const view = outerSittingImages[1] ?? outerSittingImages[0] ?? buildingImages[0]
+  const entrance = buildingImages[0] ?? outerSittingImages[0]
 
   return (
     <section id="location" className="bg-travertine py-section">
@@ -21,7 +21,7 @@ export function LocationSection() {
               Near Abri, between the Matrimandir and the sea.
             </h2>
             <p data-reveal className="mt-6 max-w-md text-lichen">
-              Kuilapalayam sits at the quiet edge of Auroville—close enough for a
+              Kuilapalayam sits at the quiet edge of Auroville-close enough for a
               morning at Matrimandir, far enough for birdsong at night.
             </p>
 
@@ -65,56 +65,49 @@ export function LocationSection() {
               </div>
             </div>
 
-            <div className="mt-8">
-              <p className="micro-label text-lichen">From the gate</p>
-              <ul className="mt-4">
-                {proximities.map((proximity) => (
-                  <li
-                    key={proximity.name}
-                    className="flex items-baseline justify-between gap-6 border-t border-hairline py-3 last:border-b"
-                  >
-                    <span className="text-sm text-banyan">{proximity.name}</span>
-                    <span className="micro-label shrink-0 tabular-nums text-lichen">
-                      {proximity.distanceKm} km
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="mt-8 border-t border-hairline">
+              {proximities.map((place) => (
+                <li
+                  key={place.name}
+                  className="flex items-baseline justify-between gap-4 border-b border-hairline py-3 text-sm"
+                >
+                  <span className="text-lichen">{place.name}</span>
+                  <span className="shrink-0 font-sans font-medium tabular-nums text-banyan">
+                    {place.distanceKm.toLocaleString()} km
+                  </span>
+                </li>
+              ))}
+            </ul>
 
-            <p data-reveal className="mt-6 max-w-md text-sm leading-relaxed text-lichen">
-              Puducherry Airport is 2.79 km away; airport transfers can be arranged
-              with the front desk.
-            </p>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Nature+Nest+In+Auroville+Pondicherry"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 inline-flex items-center gap-2 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-terracotta-ink transition-colors duration-300 hover:text-banyan"
+            >
+              <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
+              Open in Maps
+            </a>
           </div>
 
-          <div className="relative lg:col-span-6 lg:col-start-7">
-            <figure data-image-reveal>
-              <div className="relative overflow-hidden hairline">
-                <img
-                  src={view.src}
-                  alt={view.alt}
-                  className="aspect-[4/5] w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div
-                  data-image-reveal
-                  className="absolute bottom-4 left-4 hidden w-28 overflow-hidden border border-limestone/50 lg:block xl:w-36"
-                >
-                  <img
-                    src={entrance.src}
-                    alt={entrance.alt}
-                    className="aspect-square w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-              <figcaption className="micro-label mt-3 flex items-center justify-between gap-4 text-lichen">
-                <span>Auroville · Tamil Nadu</span>
-                <span>605101</span>
-              </figcaption>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <figure data-image-reveal className="overflow-hidden sm:col-span-2">
+              <img
+                src={view.src}
+                alt={view.alt}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[16/10] w-full object-cover"
+              />
+            </figure>
+            <figure data-image-reveal className="overflow-hidden sm:col-span-2 sm:max-w-[55%]">
+              <img
+                src={entrance.src}
+                alt={entrance.alt}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] w-full object-cover"
+              />
             </figure>
           </div>
         </div>

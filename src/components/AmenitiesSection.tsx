@@ -1,4 +1,4 @@
-﻿import {
+import {
   BellRing,
   Bike,
   Car,
@@ -9,15 +9,15 @@
   Plane,
   UtensilsCrossed,
 } from 'lucide-react'
-import { photo, photoByAlt } from '../data/curatedImages'
+import { balconyImages, campfireImages, outerSittingImages } from '../data/propertyImages'
 import { amenities } from '../data/propertyData'
 
 const icons = [Leaf, Flame, Coffee, UtensilsCrossed, Car, Plane, Bike, PawPrint, BellRing]
 
 export function AmenitiesSection() {
-  const publicAreas = photoByAlt(/blue and red door/i)
-  const fireplace = photo(20)
-  const balcony = photoByAlt(/green flooring/i)
+  const garden = outerSittingImages[2] ?? outerSittingImages[0]
+  const fireplace = campfireImages[0] ?? outerSittingImages[1]
+  const balcony = balconyImages[1] ?? balconyImages[0] ?? outerSittingImages[0]
 
   return (
     <section id="amenities" className="py-section">
@@ -41,70 +41,29 @@ export function AmenitiesSection() {
               {amenities.map((amenity, index) => {
                 const Icon = icons[index] ?? Leaf
                 const number = String(index + 1).padStart(2, '0')
-
                 return (
-                  <li
-                    key={amenity}
-                    data-reveal
-                    className="flex items-center gap-4 border-t border-hairline py-4 last:border-b"
-                  >
-                    <Icon
-                      size={18}
-                      strokeWidth={1.5}
-                      className="shrink-0 text-terracotta"
-                      aria-hidden="true"
-                    />
+                  <li key={amenity} data-reveal className="flex items-center gap-4 border-t border-hairline py-4 last:border-b">
+                    <Icon size={18} strokeWidth={1.5} className="shrink-0 text-terracotta" aria-hidden="true" />
                     <span className="text-sm text-banyan">{amenity}</span>
                     <span className="micro-label ml-auto tabular-nums text-lichen">{number}</span>
                   </li>
                 )
               })}
             </ul>
-
-            <p data-reveal className="mt-6 max-w-md text-sm leading-relaxed text-lichen">
-              Pet-friendly stays are available on request. Airport transfers, car
-              hire, and bicycles can be arranged at the 24-hour front desk.
-            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:col-start-8">
-            <figure data-image-reveal className="col-span-2">
-              <div className="overflow-hidden hairline">
-                <img
-                  src={publicAreas.src}
-                  alt={publicAreas.alt}
-                  className="aspect-[16/10] w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <figcaption className="micro-label mt-3 text-lichen">The garden</figcaption>
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+            <figure data-image-reveal className="overflow-hidden border border-hairline sm:row-span-2">
+              <img src={garden.src} alt={garden.alt} loading="lazy" decoding="async" className="aspect-[4/5] h-full w-full object-cover object-center sm:aspect-auto" />
+              <figcaption className="border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">Garden seating</figcaption>
             </figure>
-
-            <figure data-image-reveal>
-              <div className="overflow-hidden hairline">
-                <img
-                  src={fireplace.src}
-                  alt={fireplace.alt}
-                  className="aspect-square w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <figcaption className="micro-label mt-3 text-lichen">The fireplace</figcaption>
+            <figure data-image-reveal className="overflow-hidden border border-hairline">
+              <img src={fireplace.src} alt={fireplace.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover object-center" />
+              <figcaption className="border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">Outdoor fireplace</figcaption>
             </figure>
-
-            <figure data-image-reveal>
-              <div className="overflow-hidden hairline">
-                <img
-                  src={balcony.src}
-                  alt={balcony.alt}
-                  className="aspect-square w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <figcaption className="micro-label mt-3 text-lichen">The balcony</figcaption>
+            <figure data-image-reveal className="overflow-hidden border border-hairline">
+              <img src={balcony.src} alt={balcony.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover object-center" />
+              <figcaption className="border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">Private balcony</figcaption>
             </figure>
           </div>
         </div>
@@ -112,4 +71,3 @@ export function AmenitiesSection() {
     </section>
   )
 }
-

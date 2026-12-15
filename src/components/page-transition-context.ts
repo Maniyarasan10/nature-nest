@@ -6,6 +6,7 @@ export type PageTransitionOptions = {
 
 export type PageTransitionContextValue = {
   transitionTo: (to: string, options?: PageTransitionOptions) => void
+  startTransition: (to: string, label: string) => void
   isTransitioning: boolean
 }
 
