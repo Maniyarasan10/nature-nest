@@ -37,7 +37,7 @@ const destinations: MapDestination[] = [
     id: 'property',
     name: 'Nature Nest In',
     shortLabel: 'Nature Nest In',
-    area: 'Kuilapalayam · Auroville',
+    area: 'Kuilapalayam',
     distanceKm: null,
     x: 492,
     y: 430,
@@ -53,14 +53,14 @@ const destinations: MapDestination[] = [
     id: 'matrimandir',
     name: 'Matrimandir',
     shortLabel: 'Matrimandir',
-    area: 'Auroville · west',
+    area: 'West',
     distanceKm: 2.6,
     x: 272,
     y: 240,
     labelPosition: 'bottom',
     route: 'M492 430 C438 398 372 330 272 240',
     summary:
-      'The Matrimandir sits at the centre of Auroville, 2.6 km west of the gate. Dawn is the quietest approach.',
+      'The Matrimandir sits 2.6 km west of the gate. Dawn is the quietest approach.',
     car: '8 min',
     bicycle: '18 min',
     tip: 'Go at first light. Carry water, leave shoes at the viewpoint, and keep voices low.',
@@ -414,7 +414,7 @@ export function InteractiveLocationMap() {
                 <div>
                   <p className="micro-label text-limestone/55">Field map 01</p>
                   <p className="mt-1 font-display text-lg leading-none text-limestone/90">
-                    Kuilapalayam · Auroville
+                    Kuilapalayam
                   </p>
                 </div>
                 <Compass

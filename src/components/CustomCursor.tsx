@@ -69,9 +69,9 @@ export function CustomCursor() {
       className="pointer-events-none fixed left-0 top-0 z-[160] hidden md:block"
       style={{ opacity: 0 }}
     >
-      <div className="flex items-center gap-2 border border-limestone/35 bg-banyan/75 px-4 py-2 backdrop-blur-sm">
+      <div className="flex items-center gap-2 border border-limestone/35 bg-banyan/80 px-4 py-2 md:backdrop-blur-sm">
         <span className="h-1 w-1 rounded-full bg-terracotta" />
-        <span data-cursor-label className="font-sans text-[0.6rem] font-medium uppercase tracking-[0.18em] text-limestone">
+        <span data-cursor-label className="font-sans text-[0.6rem] font-medium uppercase tracking-[0.18em] tabular-nums text-limestone">
           VIEW
         </span>
       </div>

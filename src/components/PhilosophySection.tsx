@@ -74,7 +74,7 @@ export function PhilosophySection() {
               />
             </div>
             <figcaption className="flex items-baseline justify-between gap-4 border-t border-hairline bg-limestone/50 px-4 py-3 font-sans text-[0.72rem] tracking-[0.04em] text-lichen">
-              <span>Kuilapalayam, Auroville</span>
+              <span>Kuilapalayam, Pondicherry</span>
               <span className="tabular-nums">01 / 02</span>
             </figcaption>
           </figure>
@@ -114,3 +114,4 @@ export function PhilosophySection() {
     </section>
   )
 }
+

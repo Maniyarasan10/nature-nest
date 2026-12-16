@@ -7,9 +7,10 @@ export function StorySection() {
   return (
     <section className="py-section" aria-labelledby="story-heading">
       <div className="editorial-container">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8 lg:items-start">
-          <div className="lg:col-span-4">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8 lg:items-start">
+          <div className="lg:col-span-4 lg:pt-2">
             <p className="micro-label text-terracotta-ink">The place</p>
+            <div className="mt-6 h-px w-10 bg-terracotta/50" aria-hidden="true" />
             <h2
               id="story-heading"
               data-reveal
@@ -17,12 +18,12 @@ export function StorySection() {
             >
               Not a hotel. A home.
             </h2>
-            <p data-reveal className="mt-8 max-w-[30rem] text-lichen">
+            <p data-reveal className="mt-8 max-w-[28rem] text-lichen">
               A small, family-kept sanctuary in Kuilapalayam. Three rooms, a generous garden, and real quiet.
             </p>
-            <div data-reveal className="mt-8 flex flex-wrap gap-2">
+            <div data-reveal className="mt-8 flex max-w-[24rem] flex-wrap gap-x-2 gap-y-2.5">
               {['3 suites', '2–4+ guests', '12:00 PM check-in', '11:00 AM check-out'].map((item) => (
-                <span key={item} className="border border-hairline px-3 py-1.5 font-sans text-[0.66rem] uppercase tracking-[0.12em] tabular-nums text-lichen">
+                <span key={item} className="border border-hairline bg-limestone/40 px-3 py-1.5 font-sans text-[0.64rem] uppercase tracking-[0.13em] tabular-nums text-lichen">
                   {item}
                 </span>
               ))}

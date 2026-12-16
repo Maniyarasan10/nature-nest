@@ -100,7 +100,7 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                   <p className="micro-label text-lichen">Call / WhatsApp</p>
                   <a
                     href={`tel:${booking.phoneTel}`}
-                    className="mt-3 inline-block font-display text-[2rem] leading-none tracking-[-0.02em] text-banyan transition-colors duration-300 hover:text-terracotta"
+                    className="mt-3 inline-block font-display text-[1.75rem] leading-none tracking-[-0.02em] text-banyan transition-colors duration-300 hover:text-terracotta sm:text-[2rem]"
                   >
                     {booking.phoneDisplay}
                   </a>
@@ -114,7 +114,7 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                     {booking.email}
                   </a>
                 </div>
-                <div className="grid grid-cols-2 gap-8 pt-2">
+                <div className="grid grid-cols-1 gap-6 pt-2 min-[420px]:grid-cols-2 min-[420px]:gap-8">
                   <div>
                     <p className="micro-label text-lichen">Check-in</p>
                     <p className="mt-3 font-sans text-[0.95rem] tabular-nums text-banyan">
@@ -160,6 +160,13 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                       id="guests"
                       name="guests"
                       defaultValue={guestValue}
+                      onChange={(e) => {
+                        const count = Number(e.target.value)
+                        const roomSelect = e.currentTarget.form?.elements.namedItem('room') as HTMLSelectElement | null
+                        if (!roomSelect) return
+                        const suggested = count <= 2 ? 'double-room' : count === 3 ? 'king-room-with-balcony' : 'family-suite'
+                        roomSelect.value = suggested
+                      }}
                       className="mt-3 w-full border-b border-hairline bg-transparent pb-3 font-sans text-[0.95rem] text-banyan outline-none transition-colors duration-300 focus:border-terracotta"
                     >
                       {['1', '2', '3', '4', '5', '6'].map((n) => (
@@ -174,7 +181,7 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                     <select
                       id="room"
                       name="room"
-                      defaultValue={roomValue}
+                      defaultValue={roomValue || (Number(guestValue) <= 2 ? 'double-room' : Number(guestValue) === 3 ? 'king-room-with-balcony' : 'family-suite')}
                       className="mt-3 w-full border-b border-hairline bg-transparent pb-3 font-sans text-[0.95rem] text-banyan outline-none transition-colors duration-300 focus:border-terracotta"
                     >
                       <option value="">No preference</option>
@@ -182,6 +189,7 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                       <option value="king-room-with-balcony">King Room with Balcony</option>
                       <option value="family-suite">Family Suite</option>
                     </select>
+                    <span className="mt-2 block font-sans text-[0.68rem] leading-relaxed text-lichen/80">Suggested from guest count. You can change it.</span>
                   </label>
                 </div>
                 <label className="mt-8 block">
@@ -197,7 +205,7 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
                 <div className="mt-10 flex flex-wrap items-center gap-6">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center bg-banyan px-8 py-4 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-limestone transition-colors duration-300 hover:bg-terracotta"
+                    className="inline-flex w-full items-center justify-center bg-banyan px-8 py-4 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-limestone transition-colors duration-300 hover:bg-terracotta sm:w-auto"
                   >
                     Send enquiry
                   </button>
@@ -215,3 +223,5 @@ export function ReservePage({ room, checkIn, checkOut, guests }: ReservePageProp
     </>
   )
 }
+
+

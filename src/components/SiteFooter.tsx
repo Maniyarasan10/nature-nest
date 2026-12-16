@@ -22,7 +22,7 @@ export function SiteFooter() {
               Nature Nest In
             </TransitionLink>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-lichen">
-              A quiet boutique stay near Abri, Kuilapalayam, Auroville—tropical
+              A quiet boutique stay near Abri, Kuilapalayam, Pondicherry—tropical
               garden, private balconies, and unhurried coastal air.
             </p>
           </div>
@@ -70,7 +70,7 @@ export function SiteFooter() {
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-hairline pt-6 sm:flex-row sm:items-center">
           <p className="micro-label text-lichen">© {currentYear} Nature Nest In</p>
           <p className="micro-label text-lichen">
-            Kuilapalayam · Auroville · Pondicherry
+            Kuilapalayam, Auroville
           </p>
           <button
             type="button"
@@ -90,3 +90,9 @@ export function SiteFooter() {
     </footer>
   )
 }
+
+
+
+
+
+

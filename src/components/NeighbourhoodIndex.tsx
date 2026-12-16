@@ -21,7 +21,7 @@ const experiences: Experience[] = [
     id: 'matrimandir',
     index: '01',
     title: 'Dawn Meditation at Matrimandir',
-    area: 'Auroville · west',
+    area: 'West',
     time: 'First light',
     distance: '2.6 km',
     note: 'Leave before the heat settles. The ride west is quiet, and the gardens are at their stillest.',
@@ -274,7 +274,7 @@ export function NeighbourhoodIndex() {
 
                 <div
                   ref={previewRef}
-                  className="relative border border-hairline bg-limestone p-3 [transform-style:preserve-3d] [will-change:transform]"
+                  className="relative border border-hairline bg-limestone p-3 [transform-style:preserve-3d] md:[will-change:transform]"
                 >
                   <div className="relative aspect-[4/5] overflow-hidden bg-banyan">
                     {experiences.map((experience, index) => {

@@ -19,7 +19,7 @@ export const propertyName = 'Nature Nest In' as const
 export const address = {
   line1: 'Near Abri, Kuilapalayam',
   locality: 'Auroville',
-  region: 'Pondicherry, Tamil Nadu',
+  region: 'Tamil Nadu',
   postalCode: '605101',
   country: 'India',
   coordinates: { lat: 12.0069, lng: 79.8106 },
@@ -30,7 +30,7 @@ export const checkInTime = '12:00 PM' as const
 export const checkOutTime = '11:00 AM' as const
 
 export const proximities: readonly Proximity[] = [
-  { name: 'Matrimandir, Auroville', distanceKm: 2.6 },
+  { name: 'Matrimandir', distanceKm: 2.6 },
   { name: 'Puducherry Airport (PNY)', distanceKm: 2.79 },
   { name: 'Serenity Beach', distanceKm: 3.93 },
   { name: 'Sri Aurobindo Ashram', distanceKm: 6.38 },
@@ -103,3 +103,4 @@ export const property = {
   rooms,
   amenities,
 } as const
+

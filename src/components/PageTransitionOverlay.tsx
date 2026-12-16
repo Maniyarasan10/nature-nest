@@ -88,19 +88,20 @@ export function PageTransitionProvider({ children }: PageTransitionProviderProps
       const nextImage = routeImages[targetPath] ?? routeImages[routes.home]
       setLabel(nextLabel)
       setImage(nextImage)
-      setActive(true)
 
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const overlay = overlayRef.current
       const imageEl = imageRef.current
       const veilEl = veilRef.current
       const labelEl = labelRef.current
       const lineEl = lineRef.current
-      if (!overlay) {
+      if (!overlay || reduceMotion) {
+        navigatingRef.current = true
         navigate(to, { replace: options?.replace })
-        setActive(false)
         return
       }
 
+      setActive(true)
       timelineRef.current?.kill()
       const tl = gsap.timeline({
         defaults: { ease: 'power3.out' },
@@ -136,7 +137,7 @@ export function PageTransitionProvider({ children }: PageTransitionProviderProps
       const labelMap: Record<string, string> = {
         [routes.home]: 'Sanctuary',
         [routes.suites]: 'Suites',
-        [routes.explore]: 'Auroville',
+        [routes.explore]: 'Explore',
         [routes.house]: 'The House',
         [routes.reserve]: 'Reserve',
       }

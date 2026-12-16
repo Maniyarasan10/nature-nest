@@ -21,7 +21,7 @@ const SCROLL_THRESHOLD = 40
 const drawerLinks = [
   { label: 'Sanctuary', to: routes.home, index: '01', image: outerSittingImages[0] ?? buildingImages[0], caption: 'The whole sanctuary' },
   { label: 'Suites', to: routes.suites, index: '02', image: familySuiteImages[0] ?? doubleRoomImages[0], caption: 'Three signature rooms' },
-  { label: 'Auroville', to: routes.explore, index: '03', image: buildingImages[0] ?? outerSittingImages[0], caption: 'Field notes & map' },
+  { label: 'Explore', to: routes.explore, index: '03', image: buildingImages[0] ?? outerSittingImages[0], caption: 'Field notes & map' },
   { label: 'The House', to: routes.house, index: '04', image: campfireImages[0] ?? balconyImages[0], caption: 'Rooms, garden & moments' },
   { label: 'Reserve', to: routes.reserve, index: '05', image: balconyImages[0] ?? outerSittingImages[1] ?? outerSittingImages[0], caption: 'A direct line to the house' },
 ] as const
@@ -151,9 +151,7 @@ export function Navbar() {
             <span className="font-display text-[1.3rem] leading-none tracking-[-0.02em] transition-opacity duration-500 group-hover:opacity-70 md:text-[1.45rem]">
               NATURE NEST IN
             </span>
-            <span className={`mt-1 font-sans text-[0.58rem] font-medium uppercase leading-none tracking-[0.2em] ${solid ? 'text-lichen' : 'text-limestone/65'}`}>
-              AUROVILLE
-            </span>
+            <span className={`mt-1 font-sans text-[0.58rem] font-medium uppercase leading-none tracking-[0.2em] ${solid ? 'text-lichen' : 'text-limestone/65'}`}>AUROVILLE</span>
           </TransitionLink>
 
           {/* Center: 4 links */}
@@ -285,4 +283,9 @@ export function Navbar() {
     </>
   )
 }
+
+
+
+
+
 

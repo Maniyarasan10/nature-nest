@@ -5,8 +5,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  MessageCircle,
-  Phone,
   X,
 } from 'lucide-react'
 import { bookingAddOns } from '../data/bookingData'
@@ -23,11 +21,10 @@ import {
   addDaysToInput,
   createBookingSelection,
   formatBookingDate,
-  formatInr,
   isValidDateInput,
   maxGuestsForRoom,
-  nightlyEstimateForRoom,
   nightsBetween,
+  suggestedRoomIdForGuests,
   todayInputValue,
 } from '../lib/booking'
 import type { BookingPrefill } from '../lib/booking'
@@ -102,17 +99,11 @@ export function BookingModal({
   const room = rooms.find((entry) => entry.id === selection.roomId) ?? rooms[0]
   const roomPreview = roomPreviews[room.id] ?? doubleRoomImages[0]
   const nights = nightsBetween(selection.checkIn, selection.checkOut)
-  const nightlyEstimate = nightlyEstimateForRoom(room.id)
   const selectedAddOns = useMemo(
     () => bookingAddOns.filter((addOn) => addOns.includes(addOn.id)),
     [addOns],
   )
-  const addOnTotal = selectedAddOns.reduce((total, addOn) => total + addOn.price, 0)
-  const estimatedTotal = nightlyEstimate * nights + addOnTotal
-  const guestOptions = Array.from(
-    { length: maxGuestsForRoom(selection.roomId) },
-    (_, index) => index + 1,
-  )
+  const guestOptions = Array.from({ length: 6 }, (_, index) => index + 1)
 
   useEffect(() => {
     if (!open) return
@@ -195,6 +186,17 @@ export function BookingModal({
     }))
   }
 
+  const handleGuestsChange = (guests: number) => {
+    setSelection((current) => {
+      const roomId = suggestedRoomIdForGuests(guests)
+      return {
+        ...current,
+        guests: Math.min(Math.max(guests, 1), maxGuestsForRoom(roomId)),
+        roomId,
+      }
+    })
+  }
+
   const toggleAddOn = (id: BookingAddOnId) => {
     setAddOns((current) =>
       current.includes(id)
@@ -239,8 +241,20 @@ export function BookingModal({
   }
 
   const confirmRequest = () => {
-    setReference(createReference())
+    const ref = createReference()
+    setReference(ref)
     setSubmitted(true)
+    const addOnSummary = selectedAddOns.length ? ' Extras: ' + selectedAddOns.map((a) => a.label).join(', ') + '.' : ''
+    const directMessage =
+      'Hello Nature Nest In, I would like to request a stay (' + ref + ').' + '\n' +
+      'Room: ' + room.name + '\n' +
+      'Check-in: ' + formatBookingDate(selection.checkIn) + ' (from ' + checkInTime + ')' + '\n' +
+      'Check-out: ' + formatBookingDate(selection.checkOut) + ' (until ' + checkOutTime + ')' + '\n' +
+      'Guests: ' + selection.guests + '\n' +
+      'Nights: ' + nights + addOnSummary +
+      (contactDetails.name ? '\nName: ' + contactDetails.name : '') +
+      (contactDetails.notes.trim() ? '\nNotes: ' + contactDetails.notes.trim() : '')
+    window.open('https://wa.me/' + contact.whatsappNumber + '?text=' + encodeURIComponent(directMessage), '_blank', 'noopener,noreferrer')
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -248,10 +262,6 @@ export function BookingModal({
     if (step !== 2) return
     confirmRequest()
   }
-
-    const addOnSummary = selectedAddOns.length ? ` Extras: ${selectedAddOns.map((a) => a.label).join(', ')}.` : ''
-  const directMessage = `Hello Nature Nest In, I would like to request a stay${reference ? ` (${reference})` : ''}.\nRoom: ${room.name}\nCheck-in: ${formatBookingDate(selection.checkIn)} (from ${checkInTime})\nCheck-out: ${formatBookingDate(selection.checkOut)} (until ${checkOutTime})\nGuests: ${selection.guests}\nNights: ${nights}\nIndicative estimate: ${formatInr(estimatedTotal)}.${addOnSummary}${contactDetails.name ? `\nName: ${contactDetails.name}` : ''}${contactDetails.notes.trim() ? `\nNotes: ${contactDetails.notes.trim()}` : ''}`
-  const whatsappHref = `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(directMessage)}`
 
   return (
     <div
@@ -366,76 +376,31 @@ export function BookingModal({
                   <span className="hairline inline-flex h-11 w-11 items-center justify-center text-terracotta-ink">
                     <Check size={19} strokeWidth={1.5} aria-hidden="true" />
                   </span>
-                  <p className="micro-label mt-5 text-terracotta-ink">
-                    Reservation request received
-                  </p>
-                  <h3 className="mt-3 max-w-[13ch] text-display-3 text-banyan">
-                    Your request is in.
-                  </h3>
+                  <p className="micro-label mt-5 text-terracotta-ink">WhatsApp opened</p>
+                  <h3 className="mt-3 max-w-[13ch] text-display-3 text-banyan">Your request is ready.</h3>
                   <p className="mt-4 max-w-md text-sm leading-relaxed text-lichen">
-                    Your reference is{' '}
-                    <span className="font-medium text-banyan">{reference}</span>.
-                    The concierge will confirm availability and the final rate
-                    directly. No card details were taken.
+                    Reference <span className="font-medium text-banyan">{reference}</span>. Send the WhatsApp message to confirm availability.
                   </p>
 
                   <dl className="mt-7 border-y border-hairline">
                     <div className="flex items-start justify-between gap-6 border-b border-hairline py-4">
                       <dt className="micro-label pt-1 text-lichen">Stay</dt>
                       <dd className="text-right">
-                        <span className="block font-display text-2xl leading-none text-banyan">
-                          {room.name}
-                        </span>
+                        <span className="block font-display text-2xl leading-none text-banyan">{room.name}</span>
                         <span className="mt-1.5 block text-[0.68rem] tabular-nums text-lichen">
-                          {selection.guests}{' '}
-                          {selection.guests === 1 ? 'guest' : 'guests'} ·{' '}
-                          {nights} {nights === 1 ? 'night' : 'nights'}
+                          {selection.guests} {selection.guests === 1 ? 'guest' : 'guests'} · {nights} {nights === 1 ? 'night' : 'nights'}
                         </span>
-                      </dd>
-                    </div>
-                    <div className="flex items-start justify-between gap-6 border-b border-hairline py-4">
-                      <dt className="micro-label pt-1 text-lichen">Dates</dt>
-                      <dd className="text-right font-sans text-xl font-medium leading-tight tabular-nums text-banyan">
-                        {formatBookingDate(selection.checkIn)}
-                        <br />
-                        {formatBookingDate(selection.checkOut)}
                       </dd>
                     </div>
                     <div className="flex items-start justify-between gap-6 py-4">
-                      <dt className="micro-label pt-1 text-lichen">Estimate</dt>
-                      <dd className="text-right font-sans text-2xl font-medium leading-none tabular-nums text-banyan">
-                        {formatInr(estimatedTotal)}
+                      <dt className="micro-label pt-1 text-lichen">Dates</dt>
+                      <dd className="text-right font-sans text-xl font-medium leading-tight tabular-nums text-banyan">
+                        {formatBookingDate(selection.checkIn)}<br />{formatBookingDate(selection.checkOut)}
                       </dd>
                     </div>
                   </dl>
 
-                  <div className="mt-7 grid gap-2 sm:grid-cols-2">
-                    <a
-                      href={contact.phoneHref}
-                      className={secondaryButtonClass}
-                    >
-                      <Phone size={14} strokeWidth={1.5} aria-hidden="true" />
-                      Call concierge
-                    </a>
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={secondaryButtonClass}
-                    >
-                      <MessageCircle
-                        size={14}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      WhatsApp
-                    </a>
-                  </div>
-
-                  <p className="mt-5 text-xs leading-relaxed tabular-nums text-lichen/80">
-                    Check-in {checkInTime} · Check-out {checkOutTime} · All times
-                    are IST.
-                  </p>
+                  <p className="mt-5 text-xs leading-relaxed tabular-nums text-lichen/80">Check-in {checkInTime} · Check-out {checkOutTime} · If WhatsApp didn’t open, allow pop-ups and confirm again.</p>
                 </div>
               ) : step === 0 ? (
                 <div>
@@ -448,7 +413,7 @@ export function BookingModal({
                     property confirms the final tariff directly.
                   </p>
 
-                  <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-6">
+                  <div className="mt-7 grid grid-cols-1 gap-x-4 gap-y-6 min-[420px]:grid-cols-2">
                     <label className="block">
                       <span className="flex items-center justify-between gap-2">
                         <span className="micro-label text-lichen">Check-in</span>
@@ -487,12 +452,7 @@ export function BookingModal({
                       <span className="micro-label text-lichen">Guests</span>
                       <select
                         value={selection.guests}
-                        onChange={(event) =>
-                          setSelection((current) => ({
-                            ...current,
-                            guests: Number(event.target.value),
-                          }))
-                        }
+                        onChange={(event) => handleGuestsChange(Number(event.target.value))}
                         className={`${fieldClass} appearance-none pr-6`}
                       >
                         {guestOptions.map((count) => (
@@ -530,30 +490,11 @@ export function BookingModal({
                         aria-hidden="true"
                         className="pointer-events-none absolute bottom-2.5 right-0 text-lichen"
                       />
+                      <span className="mt-2 block text-[0.62rem] leading-relaxed text-lichen/80">Suggested from guest count. You can change it.</span>
                     </label>
                   </div>
 
-                  <div className="mt-7 flex items-start justify-between gap-6 bg-travertine/55 px-4 py-4">
-                    <div>
-                      <p className="micro-label tabular-nums text-lichen">
-                        {nights} {nights === 1 ? 'night' : 'nights'} ·{' '}
-                        {room.maxGuests}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed tabular-nums text-lichen">
-                        {room.sizeSqm} m² · {room.view}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-sans text-2xl font-medium leading-none tabular-nums text-banyan">
-                        {formatInr(nightlyEstimate)}
-                      </p>
-                      <p className="mt-1.5 text-[0.62rem] text-lichen">
-                        per night, indicative
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-xs leading-relaxed tabular-nums text-lichen/80">
+                  <p className="mt-5 text-xs leading-relaxed tabular-nums text-lichen/80">
                     Check-in {checkInTime} · Check-out {checkOutTime}. Earlier
                     arrival can be requested with the concierge.
                   </p>
@@ -675,9 +616,6 @@ export function BookingModal({
                                 <span className="text-sm font-medium text-banyan">
                                   {addOn.label}
                                 </span>
-                                <span className="shrink-0 text-xs tabular-nums text-lichen">
-                                  {formatInr(addOn.price)}
-                                </span>
                               </span>
                               <span className="mt-1 block text-xs leading-relaxed text-lichen">
                                 {addOn.detail} {addOn.unit}.
@@ -766,18 +704,6 @@ export function BookingModal({
                         </span>
                       </dd>
                     </div>
-                    <div className="flex items-start justify-between gap-6 py-4">
-                      <dt className="micro-label pt-1 text-lichen">Estimate</dt>
-                      <dd className="text-right">
-                        <span className="block font-sans text-2xl font-medium leading-none tabular-nums text-banyan">
-                          {formatInr(estimatedTotal)}
-                        </span>
-                        <span className="mt-1.5 block text-[0.68rem] tabular-nums text-lichen">
-                          {nights} {nights === 1 ? 'night' : 'nights'} at{' '}
-                          {formatInr(nightlyEstimate)}
-                        </span>
-                      </dd>
-                    </div>
                   </dl>
 
                   {selectedAddOns.length > 0 ? (
@@ -791,7 +717,7 @@ export function BookingModal({
                           >
                             <span>{addOn.label}</span>
                             <span className="tabular-nums text-lichen">
-                              {formatInr(addOn.price)}
+                              
                             </span>
                           </li>
                         ))}
@@ -807,11 +733,8 @@ export function BookingModal({
                       </p>
                     </div>
                   ) : null}
-
-                  <div className="mt-6 bg-travertine/55 px-4 py-4 text-xs leading-relaxed text-lichen">
-                    Indicative estimate only. Applicable taxes, availability, and
-                    the final tariff are confirmed directly. No payment is taken
-                    on this website.
+                  <div className="mt-6 border-t border-hairline pt-5 text-xs leading-relaxed text-lichen">
+                    Availability and final details are confirmed directly by the concierge. No payment is taken on this website.
                   </div>
                 </div>
               )}
@@ -903,4 +826,8 @@ export function BookingModal({
     </div>
   )
 }
+
+
+
+
 

@@ -22,7 +22,7 @@ export function HousePage() {
         }
         lede="A walk through the rooms, the garden, the balconies, and the firelit evenings - the property as it is, unhurried and un-staged."
         image={image}
-        note="Nature Nest In, Kuilapalayam - Auroville"
+          note="Nature Nest In, Kuilapalayam"
       />
       <HouseMoments />
       <AmenitiesSection />
@@ -33,3 +33,5 @@ export function HousePage() {
     </>
   )
 }
+
+

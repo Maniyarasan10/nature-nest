@@ -17,6 +17,21 @@ type Item = {
   image: PropertyImage
 }
 
+const webPlaceImages = {
+  matrimandir: {
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Matrimandir_in_Auroville,_Tamil_Nadu,_India.jpg?width=1200',
+    alt: 'Matrimandir golden sphere in Auroville near Pondicherry',
+  },
+  serenity: {
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Serenity_beach.jpg?width=1200',
+    alt: 'Serenity Beach shoreline near Auroville and Pondicherry',
+  },
+  whiteTown: {
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pondicherry_Beach.jpg?width=1200',
+    alt: 'Promenade beach and sea wall in White Town, Pondicherry',
+  },
+} as const
+
 const items: Item[] = [
   {
     id: 'campfire',
@@ -25,7 +40,7 @@ const items: Item[] = [
     title: 'Starlit Campfire Lounge',
     meta: 'On the grounds',
     distance: 'At the property',
-    note: 'Stone-ringed fire, open sky, and the hush of Kuilapalayam after dark.',
+    note: 'Stone-ringed fire, open sky, and the hush of the neighbourhood after dark.',
     image: (campfireImages[0] ?? outerSittingImages[0])!,
   },
   {
@@ -55,8 +70,8 @@ const items: Item[] = [
     title: 'Matrimandir',
     meta: 'Auroville',
     distance: '2.6 km',
-    note: 'The golden quiet at the centre of Auroville. Best reached at first light.',
-    image: (outerSittingImages[2] ?? outerSittingImages[0])!,
+    note: 'The golden quiet at the centre. Best reached at first light.',
+    image: webPlaceImages.matrimandir,
   },
   {
     id: 'serenity',
@@ -66,17 +81,17 @@ const items: Item[] = [
     meta: 'Bay of Bengal',
     distance: '3.93 km',
     note: 'Soft sand and early surf, a short ride east before breakfast.',
-    image: (outerSittingImages[1] ?? campfireImages[0])!,
+    image: webPlaceImages.serenity,
   },
   {
     id: 'white-town',
     index: '06',
     kind: 'experience',
     title: 'White Town Promenade',
-    meta: 'Pondicherry',
+    meta: 'Pondicherry town',
     distance: '6.8 km',
     note: 'Pastel streets and the sea wall - best when the afternoon light softens.',
-    image: (outerSittingImages[3] ?? balconyImages[1] ?? outerSittingImages[0])!,
+    image: webPlaceImages.whiteTown,
   },
 ]
 
@@ -127,15 +142,16 @@ export function GroundsAndExperiences() {
   return (
     <section ref={sectionRef} onPointerMove={onMove} onPointerLeave={onLeave} className="relative overflow-hidden bg-limestone py-section" aria-labelledby="grounds-heading">
       <div className="editorial-container">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-6">
-            <p className="micro-label text-terracotta-ink">Grounds & experiences</p>
+            <p className="micro-label text-terracotta-ink">Grounds &amp; experiences</p>
+            <div className="mt-6 h-px w-10 bg-terracotta/50" aria-hidden="true" />
             <h2 id="grounds-heading" data-reveal className="mt-6 max-w-[12ch] text-display-2 text-banyan">
               Within the garden. Beyond the gate.
             </h2>
           </div>
-          <p data-reveal className="max-w-md text-lichen lg:col-span-4 lg:col-start-9">
-            The property holds its own quiet rituals - and Auroville, the sea, and Pondicherry are close enough to wander.
+          <p data-reveal className="max-w-[25rem] text-lichen lg:col-span-4 lg:col-start-9 lg:pb-2">
+            Quiet rituals on-site, with the Matrimandir, the sea, and White Town close enough to wander.
           </p>
         </div>
 
@@ -178,7 +194,7 @@ export function GroundsAndExperiences() {
 
           <div className="relative hidden lg:col-span-4 lg:col-start-9 lg:block">
             <div className="sticky top-28">
-              <div ref={previewRef} className="will-change-transform [transform-style:preserve-3d]">
+              <div ref={previewRef} className="md:[will-change:transform] [transform-style:preserve-3d]">
                 <figure className="overflow-hidden border border-hairline bg-travertine">
                   <div className="relative aspect-[4/5] overflow-hidden">
                     {current.image && (
@@ -222,3 +238,4 @@ export function GroundsAndExperiences() {
     </section>
   )
 }
+

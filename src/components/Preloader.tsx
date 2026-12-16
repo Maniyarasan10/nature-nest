@@ -113,7 +113,7 @@ export function Preloader({ onDone }: PreloaderProps) {
       <div data-preloader-content className="mx-auto flex min-h-svh w-full max-w-[90rem] flex-col px-6 py-6 md:px-12 md:py-8">
         <header className="flex items-start justify-between gap-6 border-b border-hairline pb-4">
           <p className="micro-label text-brass">A quiet arrival</p>
-          <p className="micro-label hidden text-lichen sm:block">Kuilapalayam · Auroville 605101</p>
+          <p className="micro-label hidden text-lichen sm:block">Kuilapalayam, Auroville 605101</p>
         </header>
 
         <div className="flex flex-1 flex-col items-center justify-center py-10">
@@ -192,3 +192,12 @@ export function Preloader({ onDone }: PreloaderProps) {
     </div>
   )
 }
+
+
+
+
+
+
+
+
+

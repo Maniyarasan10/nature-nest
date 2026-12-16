@@ -11,6 +11,7 @@ import {
   createBookingSelection,
   formatBookingDate,
   maxGuestsForRoom,
+  suggestedRoomIdForGuests,
   todayInputValue,
 } from '../lib/booking'
 import type { BookingSelection } from '../lib/booking'
@@ -34,10 +35,7 @@ export function NavbarReserve({ solid }: NavbarReserveProps) {
   const today = todayInputValue()
   const checkOutMin = addDaysToInput(selection.checkIn, 1)
   const room = rooms.find((entry) => entry.id === selection.roomId) ?? rooms[0]
-  const guestOptions = Array.from(
-    { length: maxGuestsForRoom(selection.roomId) },
-    (_, index) => index + 1,
-  )
+  const guestOptions = Array.from({ length: 6 }, (_, index) => index + 1)
 
   useEffect(() => {
     if (!open) return
@@ -90,6 +88,17 @@ export function NavbarReserve({ solid }: NavbarReserveProps) {
     }))
   }
 
+  const handleGuestsChange = (guests: number) => {
+    setSelection((current) => {
+      const roomId = suggestedRoomIdForGuests(guests)
+      return {
+        ...current,
+        guests: Math.min(Math.max(guests, 1), maxGuestsForRoom(roomId)),
+        roomId,
+      }
+    })
+  }
+
   const message = `Hello Nature Nest In, I would like to reserve a stay: ${room.name}, ${formatBookingDate(selection.checkIn)} to ${formatBookingDate(selection.checkOut)}, ${selection.guests} ${
     selection.guests === 1 ? 'guest' : 'guests'
   }. Check-in from ${checkInTime}, check-out until ${checkOutTime}.`
@@ -128,7 +137,7 @@ export function NavbarReserve({ solid }: NavbarReserveProps) {
         aria-label="Reserve your stay"
         aria-hidden={!open}
         inert={!open}
-        className={`absolute right-0 top-[calc(100%+0.7rem)] z-[70] w-[min(20rem,calc(100vw-5rem))] origin-top-right border border-hairline bg-limestone p-4 text-banyan transition-[opacity,transform] duration-500 ease-serenity ${
+        className={`absolute right-0 top-[calc(100%+0.7rem)] z-[70] w-[min(22rem,calc(100vw-2rem))] origin-top-right rounded-[1.25rem] border border-hairline bg-limestone p-4 text-banyan shadow-[0_16px_40px_rgba(27,36,30,0.08)] transition-[opacity,transform] duration-500 ease-serenity sm:w-[min(20rem,calc(100vw-5rem))] sm:rounded-none sm:shadow-none ${
           open
             ? 'pointer-events-auto translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-1 opacity-0'
@@ -172,17 +181,12 @@ export function NavbarReserve({ solid }: NavbarReserveProps) {
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
             <label className="relative min-w-0">
               <span className={fieldLabelClass}>Guests</span>
               <select
                 value={selection.guests}
-                onChange={(event) =>
-                  setSelection((current) => ({
-                    ...current,
-                    guests: Number(event.target.value),
-                  }))
-                }
+                onChange={(event) => handleGuestsChange(Number(event.target.value))}
                 aria-label="Number of guests"
                 className={`${fieldControlClass} appearance-none pr-6`}
               >
@@ -249,3 +253,4 @@ export function NavbarReserve({ solid }: NavbarReserveProps) {
     </div>
   )
 }
+

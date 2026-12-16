@@ -8,7 +8,7 @@
   --color-terracotta: #b56547;
   --color-terracotta-ink: #8f4a34;
   --color-brass: #9e7b4f;
-  --color-hairline: rgba(27, 36, 30, 0.14);
+  --color-hairline: rgba(27, 36, 30, 0.10);
 
   --font-display: "Instrument Serif", "Times New Roman", serif;
   --font-body: "Lora", Georgia, "Times New Roman", serif;
@@ -47,11 +47,14 @@
 
   --hairline-color: var(--color-hairline);
   --hairline-width: 1px;
+  --hairline-strong: rgba(27, 36, 30, 0.2);
 
   --tracking-tight-display: -0.025em;
   --tracking-micro-label: 0.16em;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-soft: 4px;
+  --radius-soft-sm: 2px;
 }
 
 @layer base {
@@ -72,6 +75,23 @@
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(button, input, select, textarea, [role="button"]) {
+    border-radius: 3px;
+  }
+
+  :where(figure) {
+    border-radius: 4px;
+    overflow: clip;
+  }
+
+  :where(img) {
+    border-radius: inherit;
+  }
+
+  :where(.border-hairline.border, .hairline) {
+    border-radius: 4px;
   }
 
   section[id] {
@@ -117,6 +137,13 @@
   :focus-visible {
     outline: 2px solid var(--color-terracotta);
     outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  @media (pointer: fine) {
+    a, button, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+    }
   }
 }
 
@@ -310,6 +337,7 @@
   letter-spacing: var(--tracking-label);
   line-height: 1.4;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 @utility editorial-container {

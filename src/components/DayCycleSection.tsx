@@ -27,7 +27,7 @@ const periods: readonly Period[] = [
     label: 'Morning',
     kicker: '06:00 - 10:00',
     title: 'The garden stirs.',
-    description: 'Coffee on the balcony, a slow page in the light, and the first birds crossing the trees. Auroville wakes gently from here.',
+    description: 'Coffee on the balcony, a slow page in the light, and the first birds crossing the trees. The day wakes gently from here.',
     moments: ['Balcony coffee', 'Garden birdsong'],
     primary: p(outerSittingImages, 0),
     secondary: p(outerSittingImages, 3),
@@ -84,8 +84,10 @@ export function DayCycleSection() {
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('[data-day-visual]', { autoAlpha: 0.6, duration: 0.8, ease: 'power3.out' })
-      gsap.from('[data-day-copy]', { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out' })
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      tl.fromTo('[data-day-visual]', { autoAlpha: 0.35, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, clearProps: 'transform' })
+        .fromTo('[data-day-copy]', { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.65, stagger: 0.04, clearProps: 'transform' }, 0.05)
+      return () => { tl.kill() }
     })
     return () => mm.revert()
   }, { scope, dependencies: [active] })
@@ -93,15 +95,16 @@ export function DayCycleSection() {
   return (
     <section ref={scope} id="day-cycle" aria-labelledby="day-cycle-heading" className="bg-banyan py-section text-limestone">
       <div className="editorial-container">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-7 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-6">
             <p className="micro-label text-limestone/60">Daily rhythm</p>
+            <div className="mt-6 h-px w-10 bg-terracotta/70" aria-hidden="true" />
             <h2 id="day-cycle-heading" data-reveal className="mt-6 max-w-[14ch] text-display-2 text-limestone">
               One garden, four turns of light.
             </h2>
           </div>
-          <p data-reveal className="max-w-sm text-limestone/70 lg:col-span-4 lg:col-start-9">
-            Move through the day. The mood, the photographs, and the small rituals change with it.
+          <p data-reveal className="max-w-[24rem] text-limestone/70 lg:col-span-4 lg:col-start-9 lg:pb-2">
+            Move through the day. The mood and the small rituals change with it.
           </p>
         </div>
 

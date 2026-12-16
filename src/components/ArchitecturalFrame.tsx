@@ -37,7 +37,7 @@ export function ArchitecturalFrame() {
       {/* left micro-coordinates */}
       <div className="absolute left-6 top-1/2 origin-left -translate-y-1/2 -rotate-90 md:left-12">
         <p className="font-sans text-[0.52rem] font-medium uppercase tracking-[0.24em] text-banyan/35 whitespace-nowrap [font-variant-numeric:tabular-nums]">
-          12.0069° N · 79.8106° E — Auroville
+          12.0069° N · 79.8106° E — Kuilapalayam
         </p>
       </div>
 

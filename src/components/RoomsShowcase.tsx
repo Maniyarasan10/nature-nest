@@ -366,7 +366,7 @@ export function RoomsShowcase() {
                 <p className="micro-label text-terracotta-ink">{drawer.label}</p>
                 <h3 className="mt-5 font-display text-[clamp(2.2rem,4vw,3.8rem)] leading-[0.95] tracking-[-0.025em] text-banyan">{drawer.room.name}</h3>
                 <p className="mt-6 max-w-[28rem] text-lichen">
-                  A considered {drawer.room.sizeSqft.toLocaleString()} sq. ft. stay with {drawer.room.view.toLowerCase()}, designed for unhurried days in Auroville.
+                  A considered {drawer.room.sizeSqft.toLocaleString()} sq. ft. stay with {drawer.room.view.toLowerCase()}, designed for unhurried days near the garden town.
                 </p>
 
                 <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-hairline py-6">
@@ -398,6 +398,7 @@ export function RoomsShowcase() {
     </section>
   )
 }
+
 
 
 

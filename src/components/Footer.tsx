@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger)
 const currentYear = new Date().getFullYear()
 const footerLinks = pageLinks.filter((link) => link.to !== routes.home)
 const landmarkDistances = proximities
-  .filter((p) => ['Matrimandir (Auroville)', 'Serenity Beach', 'White Town Seaside Promenade', 'Puducherry Airport (PNY)'].includes(p.name))
+  .filter((p) => ['Matrimandir', 'Matrimandir (Auroville)', 'Serenity Beach', 'White Town Seaside Promenade', 'Puducherry Airport (PNY)'].includes(p.name))
   .map((p) => ({ name: p.name.replace(' (Auroville)', '').replace(' (PNY)', ''), km: p.distanceKm }))
 
 export function Footer() {
@@ -45,7 +45,7 @@ export function Footer() {
           <div className="lg:col-span-4">
             <p className="micro-label flex items-center gap-2 text-limestone/55">
               <MapPin size={13} strokeWidth={1.5} aria-hidden="true" />
-              Kuilapalayam &middot; Auroville
+              Kuilapalayam, Auroville
             </p>
             <address className="mt-6 max-w-xs text-sm not-italic leading-relaxed text-limestone/70">
               {address.line1}
@@ -119,7 +119,7 @@ export function Footer() {
 
         <div className="flex flex-col justify-between gap-4 pt-6 sm:flex-row sm:items-center">
           <p className="micro-label tabular-nums text-limestone/45">&copy; {currentYear} Nature Nest In</p>
-          <p className="micro-label hidden text-limestone/45 sm:block">Auroville &middot; Pondicherry &middot; Tamil Nadu</p>
+          <p className="micro-label hidden text-limestone/45 sm:block">Pondicherry · Tamil Nadu</p>
           <button type="button" onClick={() => scrollTo(0)} className="group inline-flex items-center gap-2 self-start text-limestone/60 transition-colors duration-500 hover:text-limestone sm:self-auto">
             <span className="micro-label">Back to top</span>
             <ArrowUp size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform duration-500 ease-serenity group-hover:-translate-y-0.5" />
@@ -148,3 +148,10 @@ export function Footer() {
     </footer>
   )
 }
+
+
+
+
+
+
+

@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ChevronDown } from 'lucide-react'
 import { buildingImages, outerSittingImages } from '../data/propertyImages'
 import { checkInTime, checkOutTime, rooms } from '../data/propertyData'
-import { addDaysToInput, createBookingSelection, todayInputValue } from '../lib/booking'
+import { addDaysToInput, createBookingSelection, suggestedRoomIdForGuests, todayInputValue } from '../lib/booking'
 import { createSplitReveal } from '../lib/splitTextReveal'
 import { useBooking } from './booking-context'
 import { useSmoothScroll } from './smooth-scroll-context'
@@ -15,9 +15,12 @@ gsap.registerPlugin(ScrollTrigger)
 type HeroProps = { start: boolean }
 
 const guestOptions = [
+  { value: 1, label: '1 Guest' },
   { value: 2, label: '2 Guests' },
   { value: 3, label: '3 Guests' },
-  { value: 4, label: '4+ Guests' },
+  { value: 4, label: '4 Guests' },
+  { value: 5, label: '5 Guests' },
+  { value: 6, label: '6 Guests' },
 ]
 
 export function Hero({ start }: HeroProps) {
@@ -41,6 +44,11 @@ export function Hero({ start }: HeroProps) {
   const onCheckOut = (v: string) => {
     if (v && checkIn && v <= checkIn) setCheckOut(addDaysToInput(checkIn, 1))
     else setCheckOut(v)
+  }
+
+  const onGuests = (v: number) => {
+    setGuests(v)
+    setRoomId(suggestedRoomIdForGuests(v))
   }
 
   const submit = () => { openBooking({ selection: { checkIn, checkOut, guests, roomId } }) }
@@ -98,68 +106,76 @@ export function Hero({ start }: HeroProps) {
         <div className="max-w-[58rem]">
           <p data-hero-meta className="micro-label text-limestone/75">Auroville · Pondicherry</p>
           <h1 data-hero-heading className="mt-5 max-w-[11ch] font-display text-[clamp(2.85rem,8.5vw,7.2rem)] leading-[0.92] tracking-[-0.025em] text-limestone md:mt-6">
-            Quiet Sanctuary in the Heart of Auroville
+            A quiet garden sanctuary.
           </h1>
           <p data-hero-intro className="mt-5 max-w-[34rem] font-body text-[0.98rem] leading-[1.7] text-limestone/82 sm:text-[1.1rem] md:mt-7 md:leading-[1.75]">
             A small garden stay near Abri, Kuilapalayam. Slow mornings, green air, the sea close by.
           </p>
 
-          <div data-hero-meta className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-9">
+          <div data-hero-meta className="mt-7 md:mt-9">
             <button type="button" onClick={() => scrollTo('#suites', { offset: -80 })} data-cursor="explore" className="group inline-flex items-center gap-3 border-b border-limestone/35 pb-2 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-limestone transition-colors duration-500 hover:border-limestone">
               Explore the suites
               <ArrowDown size={14} strokeWidth={1.5} aria-hidden="true" className="transition-transform duration-500 group-hover:translate-y-0.5" />
             </button>
-            <p className="font-sans text-[0.68rem] uppercase tracking-[0.14em] tabular-nums text-limestone/65 md:text-[0.72rem]">
-              Matrimandir 2.6 km<span className="mx-2 text-limestone/30 md:mx-3">/</span>Serenity 3.93 km<span className="mx-2 text-limestone/30 md:mx-3">/</span>White Town 6.8 km
-            </p>
           </div>
         </div>
       </div>
 
-      <div data-hero-bar className="absolute inset-x-0 bottom-0 z-10 border-t border-limestone/15 bg-banyan/80 md:bg-banyan/35 md:backdrop-blur-md">
+      <div data-hero-bar className="absolute inset-x-0 bottom-0 z-10 pb-4 md:pb-7">
         <div className="editorial-container">
-          <div className="grid grid-cols-2 gap-px border-x border-limestone/10 bg-limestone/10 md:grid-cols-[1.1fr_1.1fr_0.9fr_1.2fr_auto]">
-            <label className="group bg-banyan/55 px-3 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:px-5 md:py-4">
+          <div className="mx-auto grid max-w-5xl grid-cols-2 gap-2 md:flex md:flex-wrap md:items-stretch md:justify-center md:gap-3">
+            <label className="group min-w-0 rounded-[1.35rem] border border-limestone/14 bg-banyan/55 px-3.5 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:min-w-[10.5rem] md:rounded-full md:bg-banyan/35 md:px-5 md:py-3 md:backdrop-blur-md">
               <span className="flex items-center justify-between gap-2">
-                <span className="micro-label text-[0.56rem] text-limestone/55 md:text-[0.62rem]">Check-in</span>
-                <span className="hidden font-sans text-[0.6rem] tracking-[0.08em] tabular-nums text-limestone/45 sm:inline">{checkInTime}</span>
+                <span className="micro-label text-[0.54rem] text-limestone/55 md:text-[0.6rem]">Check-in</span>
+                <span className="hidden font-sans text-[0.58rem] tracking-[0.08em] tabular-nums text-limestone/42 sm:inline">{checkInTime}</span>
               </span>
-              <input type="date" min={today} value={checkIn} onChange={(e) => onCheckIn(e.target.value)} className="mt-1.5 h-6 w-full min-w-0 bg-transparent font-sans text-[0.8rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-2 md:h-auto md:text-[0.86rem]" aria-label={`Check-in date (from ${checkInTime})`} />
+              <input type="date" min={today} value={checkIn} onChange={(e) => onCheckIn(e.target.value)} className="mt-1 h-6 w-full min-w-0 bg-transparent font-sans text-[0.78rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-1.5 md:h-auto md:text-[0.84rem]" aria-label={`Check-in date (from ${checkInTime})`} />
             </label>
 
-            <label className="group bg-banyan/55 px-3 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:px-5 md:py-4">
+            <label className="group min-w-0 rounded-[1.35rem] border border-limestone/14 bg-banyan/55 px-3.5 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:min-w-[10.5rem] md:rounded-full md:bg-banyan/35 md:px-5 md:py-3 md:backdrop-blur-md">
               <span className="flex items-center justify-between gap-2">
-                <span className="micro-label text-[0.56rem] text-limestone/55 md:text-[0.62rem]">Check-out</span>
-                <span className="hidden font-sans text-[0.6rem] tracking-[0.08em] tabular-nums text-limestone/45 sm:inline">{checkOutTime}</span>
+                <span className="micro-label text-[0.54rem] text-limestone/55 md:text-[0.6rem]">Check-out</span>
+                <span className="hidden font-sans text-[0.58rem] tracking-[0.08em] tabular-nums text-limestone/42 sm:inline">{checkOutTime}</span>
               </span>
-              <input type="date" min={addDaysToInput(checkIn || today, 1)} value={checkOut} onChange={(e) => onCheckOut(e.target.value)} className="mt-1.5 h-6 w-full min-w-0 bg-transparent font-sans text-[0.8rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-2 md:h-auto md:text-[0.86rem]" aria-label={`Check-out date (until ${checkOutTime})`} />
+              <input type="date" min={addDaysToInput(checkIn || today, 1)} value={checkOut} onChange={(e) => onCheckOut(e.target.value)} className="mt-1 h-6 w-full min-w-0 bg-transparent font-sans text-[0.78rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-1.5 md:h-auto md:text-[0.84rem]" aria-label={`Check-out date (until ${checkOutTime})`} />
             </label>
 
-            <label className="relative bg-banyan/55 px-3 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:px-5 md:py-4">
-              <span className="micro-label block text-[0.56rem] text-limestone/55 md:text-[0.62rem]">Guests</span>
-              <select value={guests} onChange={(e) => setGuests(Number(e.target.value))} className="mt-1.5 h-6 w-full min-w-0 appearance-none bg-transparent pr-5 font-sans text-[0.8rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-2 md:h-auto md:text-[0.86rem]" aria-label="Number of guests">
+            <label className="group relative min-w-0 rounded-[1.35rem] border border-limestone/14 bg-banyan/55 px-3.5 py-2.5 transition-colors duration-300 hover:bg-banyan/70 md:min-w-[9rem] md:rounded-full md:bg-banyan/35 md:px-5 md:py-3 md:backdrop-blur-md">
+              <span className="micro-label block text-[0.54rem] text-limestone/55 md:text-[0.6rem]">Guests</span>
+              <select value={guests} onChange={(e) => onGuests(Number(e.target.value))} className="mt-1 h-6 w-full min-w-0 appearance-none bg-transparent pr-5 font-sans text-[0.78rem] tabular-nums text-limestone outline-none [color-scheme:dark] md:mt-1.5 md:h-auto md:text-[0.84rem]" aria-label="Number of guests">
                 {guestOptions.map((g) => (<option key={g.value} value={g.value} className="bg-banyan text-limestone">{g.label}</option>))}
               </select>
-              <ChevronDown size={13} strokeWidth={1.5} className="pointer-events-none absolute right-3 top-[2.05rem] text-limestone/50 md:right-4 md:top-[2.55rem]" aria-hidden="true" />
+              <ChevronDown size={13} strokeWidth={1.5} className="pointer-events-none absolute right-3.5 top-[1.95rem] text-limestone/50 md:right-4 md:top-[2.3rem]" aria-hidden="true" />
             </label>
 
-            <label className="relative hidden bg-banyan/55 px-5 py-4 transition-colors duration-300 hover:bg-banyan/70 md:block">
-              <span className="micro-label block text-limestone/55">Room</span>
-              <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="mt-2 w-full appearance-none bg-transparent pr-5 font-sans text-[0.86rem] text-limestone outline-none [color-scheme:dark]" aria-label="Room selection">
+            <label className="group relative hidden min-w-0 rounded-full border border-limestone/14 bg-banyan/35 px-5 py-3 transition-colors duration-300 hover:bg-banyan/60 md:block md:min-w-[12rem] md:backdrop-blur-md">
+              <span className="micro-label block text-[0.6rem] text-limestone/55">Room</span>
+              <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="mt-1.5 w-full appearance-none bg-transparent pr-5 font-sans text-[0.84rem] text-limestone outline-none [color-scheme:dark]" aria-label="Room selection">
                 {rooms.map((r) => (<option key={r.id} value={r.id} className="bg-banyan text-limestone">{r.name}</option>))}
               </select>
-              <ChevronDown size={14} strokeWidth={1.5} className="pointer-events-none absolute right-4 top-[2.55rem] text-limestone/50" aria-hidden="true" />
+              <ChevronDown size={14} strokeWidth={1.5} className="pointer-events-none absolute right-4 top-[2.3rem] text-limestone/50" aria-hidden="true" />
             </label>
 
-            <div className="col-span-1 flex bg-banyan/55 p-1.5 md:col-span-1 md:p-2">
-              <button type="button" onClick={submit} data-cursor="open" className="flex min-h-[2.75rem] w-full items-center justify-center whitespace-nowrap border border-limestone/35 bg-limestone px-3 font-sans text-[0.62rem] font-medium uppercase tracking-[0.14em] text-banyan transition-colors duration-300 hover:border-terracotta hover:bg-terracotta hover:text-limestone md:min-h-[3.25rem] md:px-7 md:text-[0.68rem] md:tracking-[0.18em] md:duration-500">
+            <div className="flex md:min-w-[11.5rem]">
+              <button type="button" onClick={submit} data-cursor="open" className="flex min-h-[3.1rem] w-full items-center justify-center whitespace-nowrap rounded-[1.35rem] border border-limestone/20 bg-limestone px-4 font-sans text-[0.62rem] font-medium uppercase tracking-[0.14em] text-banyan transition-all duration-300 hover:border-terracotta hover:bg-terracotta hover:text-limestone md:min-h-0 md:rounded-full md:px-7 md:text-[0.68rem] md:tracking-[0.16em]">
                 <span className="md:hidden">Reserve</span><span className="hidden md:inline">Check Availability</span>
               </button>
             </div>
           </div>
-          <p className="pb-2 pt-1.5 text-center font-sans text-[0.58rem] uppercase tracking-[0.12em] tabular-nums text-limestone/45 md:hidden">Check-in {checkInTime} · Check-out {checkOutTime}</p>
+          <p className="mx-auto mt-2 max-w-5xl text-center font-sans text-[0.56rem] uppercase tracking-[0.12em] tabular-nums text-limestone/45 md:hidden">Check-in {checkInTime} · Check-out {checkOutTime}</p>
         </div>
       </div>
     </section>
   )
 }
+
+
+
+
+
+
+
+
+
+
+

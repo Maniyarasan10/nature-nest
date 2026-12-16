@@ -66,6 +66,12 @@ export const maxGuestsForRoom = (roomId: string) => {
   return Number(capacities?.[capacities.length - 1] ?? 2)
 }
 
+export const suggestedRoomIdForGuests = (guests: number) => {
+  const count = Math.max(1, Math.round(guests))
+  const exact = rooms.find((room) => maxGuestsForRoom(room.id) >= count)
+  return (exact ?? rooms[rooms.length - 1] ?? rooms[0]).id
+}
+
 export const nightlyEstimateForRoom = (roomId: string) =>
   roomNightlyEstimates[roomId] ?? fallbackNightlyEstimate
 
@@ -91,14 +97,14 @@ export const createBookingSelection = (
       : addDaysToInput(checkIn, 2)
   const checkOut =
     requestedCheckOut > checkIn ? requestedCheckOut : addDaysToInput(checkIn, 2)
-  const roomId =
-    prefill.roomId && rooms.some((room) => room.id === prefill.roomId)
-      ? prefill.roomId
-      : rooms[0].id
-  const guestLimit = maxGuestsForRoom(roomId)
   const requestedGuests = Number.isFinite(prefill.guests)
     ? Math.round(prefill.guests ?? 2)
     : 2
+  const roomId =
+    prefill.roomId && rooms.some((room) => room.id === prefill.roomId)
+      ? prefill.roomId
+      : suggestedRoomIdForGuests(requestedGuests)
+  const guestLimit = maxGuestsForRoom(roomId)
   const guests = Math.min(Math.max(requestedGuests, 1), guestLimit)
 
   return { checkIn, checkOut, guests, roomId }

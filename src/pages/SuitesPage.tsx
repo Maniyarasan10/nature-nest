@@ -17,7 +17,7 @@ export function SuitesPage() {
             <span className="italic">breathe.</span>
           </>
         }
-        lede="Three considered stays, each with its own light, garden view, and quiet rhythm. Made for slow mornings and unhurried nights in Auroville."
+        lede="Three considered stays, each with its own light, garden view, and quiet rhythm. Made for slow mornings and unhurried nights."
         image={image}
         note="2 – 3 signature rooms"
         align="left"
@@ -28,3 +28,4 @@ export function SuitesPage() {
     </>
   )
 }
+

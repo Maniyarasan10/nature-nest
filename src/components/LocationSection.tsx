@@ -21,8 +21,7 @@ export function LocationSection() {
               Near Abri, between the Matrimandir and the sea.
             </h2>
             <p data-reveal className="mt-6 max-w-md text-lichen">
-              Kuilapalayam sits at the quiet edge of Auroville-close enough for a
-              morning at Matrimandir, far enough for birdsong at night.
+              Close enough for a morning at the Matrimandir, far enough for birdsong at night.
             </p>
 
             <div className="mt-8 border-t border-hairline pt-6">
@@ -80,7 +79,7 @@ export function LocationSection() {
             </ul>
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=Nature+Nest+In+Auroville+Pondicherry"
+              href="https://www.google.com/maps/search/?api=1&query=Nature+Nest+In+Kuilapalayam+Pondicherry"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 inline-flex items-center gap-2 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-terracotta-ink transition-colors duration-300 hover:text-banyan"

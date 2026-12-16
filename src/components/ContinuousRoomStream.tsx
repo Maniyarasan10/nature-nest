@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
@@ -253,19 +253,20 @@ export function ContinuousRoomStream() {
   return (
     <section ref={scope} id="suites" className="bg-limestone py-section" aria-labelledby="room-stream-heading">
       <div className="editorial-container">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
             <p className="micro-label text-terracotta-ink">The suites</p>
+            <div className="mt-6 h-px w-10 bg-terracotta/50" aria-hidden="true" />
             <h2 id="room-stream-heading" className="mt-6 max-w-[12ch] text-display-2 text-banyan">
               Three rooms, one unhurried rhythm.
             </h2>
           </div>
-          <p className="max-w-[30rem] font-body text-[1rem] leading-[1.75] text-lichen">
-            Browse the stays as a continuous visual walk - each frame keeps its natural proportions, so beds, balconies, and walls remain whole.
+          <p className="max-w-[29rem] font-body text-[1rem] leading-[1.8] text-lichen lg:pb-2">
+            Browse the stays as a continuous visual walk. Each frame keeps its natural proportions.
           </p>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Room category">
+        <div className="mt-8 flex flex-wrap gap-2 sm:mt-10 sm:gap-2.5" role="radiogroup" aria-label="Room category">
           {categories.map((cat) => {
             const selected = cat.id === activeCat
             return (
@@ -275,13 +276,13 @@ export function ContinuousRoomStream() {
                 role="radio"
                 aria-checked={selected}
                 onClick={() => changeCategory(cat.id)}
-                className={`border px-4 py-2.5 font-sans text-[0.66rem] font-medium uppercase tracking-[0.16em] transition-colors duration-300 ${
+                className={`rounded-full border px-3 py-2 font-sans text-[0.58rem] font-medium uppercase tracking-[0.08em] transition-all duration-300 sm:px-5 sm:py-2.5 sm:text-[0.64rem] sm:tracking-[0.14em] ${
                   selected
-                    ? 'border-banyan bg-banyan text-limestone'
-                    : 'border-hairline bg-transparent text-lichen hover:border-banyan/35 hover:text-banyan'
+                    ? 'border-banyan/80 bg-banyan text-limestone shadow-[0_6px_18px_rgba(27,36,30,0.05)]'
+                    : 'border-banyan/[0.07] bg-travertine/35 text-lichen hover:border-banyan/20 hover:bg-travertine/70 hover:text-banyan'
                 }`}
               >
-                {cat.label}
+                <span className="block whitespace-nowrap">{cat.label}</span>
               </button>
             )
           })}
@@ -290,13 +291,17 @@ export function ContinuousRoomStream() {
       </div>
 
       <div className="mt-10 border-y border-hairline bg-travertine/35">
-        <div className="editorial-container flex items-center justify-between gap-4 py-4">
-          <p className="micro-label text-lichen">{categories.find((c) => c.id === activeCat)?.note}</p>
+        <div className="editorial-container flex items-center justify-between gap-4 py-4 md:py-5">
+          <p className="micro-label text-lichen">
+            <span className="tabular-nums text-terracotta-ink">{String(items.length).padStart(2, '0')}</span>
+            <span className="mx-3 text-banyan/20" aria-hidden="true">/</span>
+            {categories.find((c) => c.id === activeCat)?.note}
+          </p>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Previous frames" onClick={() => jump(-1)} className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-limestone text-banyan transition-colors duration-300 hover:border-banyan hover:bg-banyan hover:text-limestone">
+            <button type="button" aria-label="Previous frames" onClick={() => jump(-1)} className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-limestone text-banyan transition-[background-color,border-color,color,transform] duration-300 hover:border-banyan hover:bg-banyan hover:text-limestone active:translate-y-px">
               <ArrowLeft size={15} strokeWidth={1.4} />
             </button>
-            <button type="button" aria-label="Next frames" onClick={() => jump(1)} className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-limestone text-banyan transition-colors duration-300 hover:border-banyan hover:bg-banyan hover:text-limestone">
+            <button type="button" aria-label="Next frames" onClick={() => jump(1)} className="inline-flex h-10 w-10 items-center justify-center border border-hairline bg-limestone text-banyan transition-[background-color,border-color,color,transform] duration-300 hover:border-banyan hover:bg-banyan hover:text-limestone active:translate-y-px">
               <ArrowRight size={15} strokeWidth={1.4} />
             </button>
           </div>
@@ -331,20 +336,20 @@ export function ContinuousRoomStream() {
                     </div>
                   </div>
 
-                  <div className="mt-0 border border-t-0 border-hairline bg-limestone/70 px-4 py-3.5">
+                  <div className="mt-0 border border-t-0 border-hairline bg-limestone/75 px-4 py-4">
                     <div className="flex items-start justify-between gap-4">
                       <p className="micro-label text-banyan">{item.categoryLabel}</p>
                       <button
                         type="button"
                         onClick={() => inspect(item)}
-                        className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[0.62rem] font-medium uppercase tracking-[0.14em] text-lichen transition-colors duration-300 hover:text-terracotta-ink"
+                        className="group/inspect inline-flex shrink-0 items-center gap-1.5 font-sans text-[0.62rem] font-medium uppercase tracking-[0.14em] text-lichen transition-colors duration-300 hover:text-terracotta-ink"
                         aria-label={`Inspect ${item.categoryLabel}`}
                       >
-                        Inspect Suite <ArrowUpRight size={12} strokeWidth={1.4} aria-hidden="true" />
+                        Inspect Suite <ArrowUpRight size={12} strokeWidth={1.4} aria-hidden="true" className="transition-transform duration-300 group-hover/inspect:-translate-y-0.5 group-hover/inspect:translate-x-0.5" />
                       </button>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[0.72rem] tracking-[0.01em] text-lichen">
-                      <span>{item.capacity}</span>
+                      <span className="tabular-nums">{item.capacity}</span>
                       <span aria-hidden="true" className="h-3 w-px bg-banyan/15" />
                       <span className="tabular-nums">{item.area}</span>
                     </div>
@@ -358,3 +363,4 @@ export function ContinuousRoomStream() {
     </section>
   )
 }
+
